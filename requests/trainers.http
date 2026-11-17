@@ -1,0 +1,31 @@
+@baseUrl = http://localhost:8080
+
+
+GET {{baseUrl}}/trainers
+
+
+POST {{baseUrl}}/trainers
+Content-Type: application/json
+
+{
+  "name": "Alex Murphy",
+  "specialisation": "Strength training",
+  "yearsOfExperience": 5
+}
+
+> {%
+    client.test("Trainer was created", function () {
+        client.assert(response.status === 201, "Expected HTTP 201 Created");
+        client.assert(response.body.id != null, "Expected a generated ID");
+    });
+    client.global.set("trainerId", response.body.id);
+%}
+
+### 3. Retrieve the actual ID returned by POST
+GET {{baseUrl}}/trainers/{{trainerId}}
+
+### 4. Confirm the new trainer appears in the collection
+GET {{baseUrl}}/trainers
+
+### 5. Run after restarting Spring Boot to check PostgreSQL persistence
+GET {{baseUrl}}/trainers/{{trainerId}}
