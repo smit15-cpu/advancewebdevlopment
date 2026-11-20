@@ -32,7 +32,7 @@ class TrainerEndpointTests {
     void emptyDatabaseReturnsEmptyList() throws Exception {
         mockMvc.perform(get("/trainers"))
                 .andExpect(status().isOk())
-                .andExpect(content().json("[]"));
+                .andExpect(jsonPath("$", hasSize(0)));
     }
 
     @Test
@@ -40,7 +40,7 @@ class TrainerEndpointTests {
         mockMvc.perform(post("/trainers")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name":"Alex Murphy","specialisation":"Strength training","yearsOfExperience":5}
+                                {"name":"Alex Murphy"}
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isNumber())
@@ -54,9 +54,7 @@ class TrainerEndpointTests {
 
         mockMvc.perform(get("/trainers/{id}", savedTrainer.getId()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Alex Murphy"))
-                .andExpect(jsonPath("$.specialisation").value("Strength training"))
-                .andExpect(jsonPath("$.yearsOfExperience").value(5));
+                .andExpect(jsonPath("$.name").value("Alex Murphy"));
 
         mockMvc.perform(get("/trainers"))
                 .andExpect(status().isOk())
@@ -75,7 +73,7 @@ class TrainerEndpointTests {
         mockMvc.perform(post("/trainers")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name":" ","specialisation":"Fitness","yearsOfExperience":-1}
+                                {"name":" "}
                                 """))
                 .andExpect(status().isBadRequest());
         assertThat(trainerRepository.count()).isZero();
@@ -83,11 +81,11 @@ class TrainerEndpointTests {
 
     @Test
     void suppliedIdCannotOverwriteAnExistingTrainer() throws Exception {
-        Trainer existing = trainerRepository.saveAndFlush(new Trainer("Original Trainer", "Fitness", 3));
+        Trainer existing = trainerRepository.saveAndFlush(new Trainer("Original Trainer"));
         mockMvc.perform(post("/trainers")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"id":%d,"name":"Changed","specialisation":"Fitness","yearsOfExperience":4}
+                                {"id":%d,"name":"Changed"}
                                 """.formatted(existing.getId())))
                 .andExpect(status().isBadRequest());
         entityManager.clear();

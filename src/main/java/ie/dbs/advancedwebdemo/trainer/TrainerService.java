@@ -26,11 +26,9 @@ public class TrainerService {
         if (trainer.getId() != null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Do not supply an ID when creating a trainer");
         }
-        if (trainer.getName() == null || trainer.getName().isBlank()
-                || trainer.getSpecialisation() == null || trainer.getSpecialisation().isBlank()
-                || trainer.getYearsOfExperience() == null || trainer.getYearsOfExperience() < 0) {
+        if (trainer.getName() == null || trainer.getName().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Name, specialisation and non-negative years of experience are required");
+                    "Trainer name is required");
         }
         return trainerRepository.save(trainer);
     }

@@ -1,16 +1,14 @@
 @baseUrl = http://localhost:8080
 
-
+### 1. List trainers before creating a record
 GET {{baseUrl}}/trainers
 
-
+### 2. Create ONE trainer through Controller -> Service -> Repository -> PostgreSQL
 POST {{baseUrl}}/trainers
 Content-Type: application/json
 
 {
-  "name": "Alex Murphy",
-  "specialisation": "Strength training",
-  "yearsOfExperience": 5
+  "name": "Sarah Kelly"
 }
 
 > {%
@@ -18,7 +16,9 @@ Content-Type: application/json
         client.assert(response.status === 201, "Expected HTTP 201 Created");
         client.assert(response.body.id != null, "Expected a generated ID");
     });
-    client.global.set("trainerId", response.body.id);
+    if (response.status === 201 && response.body.id != null) {
+        client.global.set("trainerId", response.body.id);
+    }
 %}
 
 ### 3. Retrieve the actual ID returned by POST

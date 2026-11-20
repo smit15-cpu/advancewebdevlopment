@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trainers</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="list-page">
+<main class="container">
+    <header class="page-header">
+        <div>
+            <h1>Trainers</h1>
+            <p class="subtitle">Trainers available for course assignments.</p>
+        </div>
+        <a th:href="@{/courses}" class="btn btn-secondary">Back to Courses</a>
+    </header>
+
+    <section class="card table-card" aria-label="Trainers">
+        <div class="table-scroll">
+            <table>
+                <thead>
+                <tr><th scope="col">ID</th><th scope="col">Name</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="trainer : ${trainers}">
+                    <td th:text="${trainer.id}"></td>
+                    <td th:text="${trainer.name}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(trainers)}">
+                    <td colspan="2" class="empty-state">No trainers found.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

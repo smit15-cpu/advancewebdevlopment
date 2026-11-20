@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Management</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body class="list-page">
+<main class="container">
+    <header class="page-header">
+        <div>
+            <h1>Course Management</h1>
+            <p class="subtitle">Manage your courses and trainer assignments.</p>
+        </div>
+        <a th:href="@{/courses/new}" class="btn btn-primary">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> Add New Course
+        </a>
+    </header>
+
+    <form th:action="@{/courses/search}" method="get" class="search-form" role="search">
+        <label class="visually-hidden" for="search-name">Search course name</label>
+        <input id="search-name" type="search" name="name" th:value="${searchName}" placeholder="Search course name">
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a th:href="@{/courses}" class="btn btn-secondary">Clear</a>
+    </form>
+
+    <section class="card table-card" aria-label="Courses">
+        <div class="table-scroll">
+            <table>
+                <thead>
+                <tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Capacity</th><th scope="col">Trainer</th><th scope="col">Actions</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="course : ${courses}">
+                    <td th:text="${course.id}"></td>
+                    <td class="course-name" th:text="${course.name}"></td>
+                    <td><span class="badge" th:text="${course.capacity + ' places'}"></span></td>
+                    <td th:text="${course.trainer != null ? course.trainer.name : 'Not assigned'}"></td>
+                    <td>
+                        <div class="actions">
+                            <a th:href="@{/courses/{id}/edit(id=${course.id})}" class="btn btn-edit">
+                                <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit
+                            </a>
+                            <form th:action="@{/courses/{id}/delete(id=${course.id})}" method="post">
+                                <button type="submit" class="btn btn-delete">
+                                    <i class="fa-solid fa-trash" aria-hidden="true"></i> Delete
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(courses)}">
+                    <td colspan="5" class="empty-state">No courses found. Add your first course or clear your search.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <p class="back-link"><a th:href="@{/trainers/list}">View Trainers</a></p>
+</main>
+</body>
+</html>
