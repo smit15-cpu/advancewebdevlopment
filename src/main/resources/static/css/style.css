@@ -316,7 +316,6 @@ textarea { min-height: 90px; resize: vertical; }
 }
 .login-intro h1 { font-size: clamp(2rem, 4vw, 2.85rem); }
 .login-intro p { margin-top: 16px; color: #d5efeb; }
-.login-note { color: #a7e9dc; font-size: .73rem; font-weight: 700; letter-spacing: .12em; }
 .login-content { align-self: center; padding: clamp(24px, 5vw, 46px); }
 .login-content h2 { font-size: 1.85rem; }
 .login-content form { margin-top: 24px; }
@@ -347,5 +346,4 @@ textarea { min-height: 90px; resize: vertical; }
     .login-shell { grid-template-columns: 1fr; }
     .login-intro { padding: 25px; gap: 18px; }
     .login-intro h1 { font-size: 1.85rem; }
-    .login-note { display: none; }
 }

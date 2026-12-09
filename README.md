@@ -68,6 +68,8 @@ Spring MVC validates form objects with Jakarta Bean Validation. Successful chang
 
 The automated web tests use H2 in PostgreSQL compatibility mode and roll back their data. They exercise login, logout, CSRF, role and record-level access, form validation, searches, CRUD, scheduling conflicts and cancellation.
 
+On 9 December 2026, the application compiled for Java 21 and all 15 integration tests passed using the available JUnit and Spring dependencies. The deployment schema was also loaded in a separate PostgreSQL 18 database. The automated test database covered web workflows, and PostgreSQL covered schema and constraint checks. The configured local PostgreSQL service was stopped, and a standard Maven build needs dependencies that were unavailable in the verification environment.
+
 1. Sign in as Reception. Search for a patient, then add a patient and book a future appointment with Dr Aoife Byrne.
 2. Try to book the same slot again. The form should show the conflict. Edit the existing booking to a different free slot, then cancel it. A new booking can use the cancelled slot.
 3. Sign in as the doctor. Open **Appointments**, find a booked visit whose start time has passed and select **Mark complete**. The diary shows appointments assigned to Dr Aoife Byrne.
@@ -77,7 +79,7 @@ The automated web tests use H2 in PostgreSQL compatibility mode and roll back th
 ## Deploy outside the development machine
 
 1. Create a separate PostgreSQL database for deployment. Execute `db/schema.sql` as the schema owner in pgAdmin or with `psql`. Configure a dedicated application role with read and write access to the four tables and usage on their identity sequences.
-2. Run `./mvnw clean package` on macOS/Linux or `.\mvnw.cmd clean package` on Windows. The executable JAR is `target/medicare-0.0.1-SNAPSHOT.jar`.
+2. Run `sh ./mvnw clean package` on macOS/Linux or `.\mvnw.cmd clean package` on Windows. The executable JAR is `target/medicare-0.0.1-SNAPSHOT.jar`.
 3. Supply the following through the deployment platform's environment or secret settings.
 
 | Setting | Value |
@@ -90,3 +92,7 @@ The automated web tests use H2 in PostgreSQL compatibility mode and roll back th
 | `PORT`, `SERVER_BIND_ADDRESS` | Defaults to `8080` and `127.0.0.1`. Bind as required by the hosting setup. |
 
 Run `java -jar target/medicare-0.0.1-SNAPSHOT.jar` behind an HTTPS reverse proxy. Forward the original HTTPS scheme from the proxy and restrict direct access to the app port. The production profile validates the existing schema, requires secure session cookies and leaves the database free of the local classroom accounts. After the first successful start, remove `MEDICARE_ADMIN_PASSWORD` from the runtime environment and use **Staff accounts** in the app to create the other logins.
+
+## Git history
+
+The handoff includes `medicore.bundle` with the dated implementation commits. To open it as a standalone repository, run `git clone .\medicore.bundle ..\medicore-git` from the MediCare folder and then run `git -C ..\medicore-git log --oneline`.

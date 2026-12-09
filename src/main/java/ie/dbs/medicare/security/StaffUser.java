@@ -12,6 +12,6 @@ public record StaffUser(String username, String displayName, StaffRole role, Lon
     }
 
     public boolean isOffice() {
-        return role != StaffRole.DOCTOR;
+        return role == StaffRole.ADMIN || role == StaffRole.RECEPTION;
     }
 }

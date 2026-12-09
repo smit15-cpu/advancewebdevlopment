@@ -1,6 +1,7 @@
 package ie.dbs.medicare.appointment;
 
 import ie.dbs.medicare.common.FormException;
+import ie.dbs.medicare.common.RecordAccessException;
 import ie.dbs.medicare.doctor.Doctor;
 import ie.dbs.medicare.doctor.DoctorRepository;
 import ie.dbs.medicare.patient.Patient;
@@ -8,10 +9,8 @@ import ie.dbs.medicare.patient.PatientRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 import java.time.*;
 import java.util.List;
 
@@ -52,7 +51,7 @@ public class AppointmentService {
         LocalDateTime now = LocalDateTime.now(CLINIC_ZONE);
         if (!canComplete && (appointment.getStatus() == AppointmentStatus.COMPLETED
                 || form.getStatus() == AppointmentStatus.COMPLETED)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+            throw new RecordAccessException();
         }
         if (appointment.getStatus() == AppointmentStatus.COMPLETED && form.getStatus() != AppointmentStatus.COMPLETED) {
             throw new FormException("status", "A completed appointment must keep its completed status");

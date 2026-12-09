@@ -7,15 +7,14 @@ import java.util.List;
 import java.time.LocalDateTime;
 
 import ie.dbs.medicare.common.FormException;
+import ie.dbs.medicare.common.RecordAccessException;
 import ie.dbs.medicare.doctor.DoctorService;
 import ie.dbs.medicare.patient.PatientService;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -72,7 +71,7 @@ public class AppointmentController {
     public String editForm(@PathVariable Long id, @RequestAttribute("viewer") StaffUser viewer, Model model) {
         Appointment appointment = appointmentService.getAppointment(id);
         if (!viewer.isAdmin() && appointment.getStatus() == AppointmentStatus.COMPLETED) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+            throw new RecordAccessException();
         }
         model.addAttribute("appointmentId", id);
         model.addAttribute("appointmentForm", new AppointmentForm(appointment));

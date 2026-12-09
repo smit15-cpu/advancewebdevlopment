@@ -20,6 +20,13 @@ public class WebErrors {
         return "error";
     }
 
+    @ExceptionHandler(RecordAccessException.class)
+    public String forbiddenRecord(HttpServletResponse response, Model model) {
+        response.setStatus(403);
+        model.addAttribute("status", 403);
+        return "error";
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public String recordConflict(HttpServletResponse response, Model model) {
         log.warn("A record change conflicted with existing data");
