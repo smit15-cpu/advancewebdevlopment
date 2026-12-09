@@ -6,19 +6,18 @@ MediCare is a Spring Boot and PostgreSQL web application for a small clinic. Rec
 
 1. Start PostgreSQL and connect to it in pgAdmin 4. The application's default URL is `jdbc:postgresql://localhost:5432/CA_WEB_DEVELOPMENT_DOCTOR`. Confirm the database name under **Databases**. If it does not exist, create it in pgAdmin. Set `DB_URL` to the exact name shown there if your database uses a different name or letter case.
 2. Use **JDK 21 or later**. In IntelliJ, set the Project SDK and Maven runner JRE to the same JDK. On this machine the installed JDK is at `D:\javajdk`. The app uses that JDK's compiler and runs on Java 21 or later.
-3. In PowerShell, from the project directory, set the values below and run the Maven wrapper. Enter the password for your PostgreSQL role when prompted.
+3. In IntelliJ, stop any running instance and run `MediCareApplication`. Keep your PostgreSQL password in the `DB_PASSWORD` environment variable in the run configuration. The app selects the `local` profile automatically when no profile is set. To start from PowerShell instead, use the commands below.
 
 ```powershell
 $env:JAVA_HOME = 'D:\javajdk'
 $env:DB_USERNAME = 'postgres'
 $env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'PostgreSQL password' -AsSecureString)).Password
-$env:SPRING_PROFILES_ACTIVE = 'local'
 .\mvnw.cmd spring-boot:run
 ```
 
-Open [http://localhost:8080](http://localhost:8080). In IntelliJ you can also run `MediCareApplication` with the same environment variables. If you already use port 8080, set `PORT` to a free port in the run configuration.
+Open [http://localhost:8080](http://localhost:8080). If you already use port 8080, set `PORT` to a free port in the run configuration.
 
-The first successful start with the `local` profile adds fictional doctors, patients, appointments and staff accounts. Existing records stay in place. The fixture dates are chosen relative to the day of the first start. The general PostgreSQL configuration keeps records between restarts.
+The first successful start with the `local` profile on the default loopback address adds fictional doctors, patients, appointments and staff accounts. Existing records stay in place. The fixture dates are chosen relative to the day of the first start. The general PostgreSQL configuration keeps records between restarts.
 
 | Role | Username | Local password |
 | --- | --- | --- |
@@ -95,4 +94,4 @@ Run `java -jar target/medicare-0.0.1-SNAPSHOT.jar` behind an HTTPS reverse proxy
 
 ## Git history
 
-The handoff includes `medicore.bundle` with the dated implementation commits. To open it as a standalone repository, run `git clone .\medicore.bundle ..\medicore-git` from the MediCare folder and then run `git -C ..\medicore-git log --oneline`.
+`medicore.bundle` is a local Git archive containing the MediCare project and its recorded commits. Your current project folder is already usable. You only need the archive if you want to make a separate copy with that Git history. From the MediCare folder, `git clone .\medicore.bundle ..\medicore-git` creates a new folder called `medicore-git` beside this one. `git -C ..\medicore-git log --oneline` shows the commits in that copy. Both commands work locally.

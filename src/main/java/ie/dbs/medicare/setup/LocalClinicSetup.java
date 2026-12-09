@@ -14,12 +14,14 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
 @Profile("local & !production")
+@ConditionalOnProperty(name = "server.address", havingValue = "127.0.0.1")
 public class LocalClinicSetup implements ApplicationRunner {
     private final DoctorRepository doctors;
     private final PatientRepository patients;
