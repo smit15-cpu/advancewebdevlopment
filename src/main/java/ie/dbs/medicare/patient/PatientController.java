@@ -1,5 +1,8 @@
 package ie.dbs.medicare.patient;
 
+import ie.dbs.medicare.security.StaffOnly;
+import static ie.dbs.medicare.security.StaffRole.*;
+
 import ie.dbs.medicare.common.FormException;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -10,6 +13,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/patients")
+@StaffOnly({ADMIN, RECEPTION})
 public class PatientController {
     private final PatientService patientService;
 
@@ -18,8 +22,9 @@ public class PatientController {
     }
 
     @GetMapping
-    public String list(Model model) {
-        model.addAttribute("patients", patientService.getPatients());
+    public String list(@RequestParam(defaultValue = "") String search, Model model) {
+        model.addAttribute("patients", patientService.searchPatients(search.strip()));
+        model.addAttribute("search", search.strip());
         return "patient/list";
     }
 
@@ -61,6 +66,7 @@ public class PatientController {
         return "patient/form";
     }
 
+    @StaffOnly(ADMIN)
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id, RedirectAttributes redirect) {
         try {

@@ -8,8 +8,10 @@ import ie.dbs.medicare.patient.PatientRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import java.time.*;
 import java.util.List;
 
@@ -29,8 +31,8 @@ public class AppointmentService {
         this.patientRepository = patientRepository;
     }
 
-    public List<Appointment> getAppointments() {
-        return appointmentRepository.findAllWithPeopleOrderByAppointmentTimeDesc();
+    public List<Appointment> getAppointments(Long doctorId, String search, AppointmentStatus status) {
+        return appointmentRepository.searchAppointments(doctorId, search, status);
     }
 
     public Appointment getAppointment(Long id) {
@@ -38,7 +40,7 @@ public class AppointmentService {
     }
 
     @Transactional
-    public Appointment saveAppointment(Long id, AppointmentForm form) {
+    public Appointment saveAppointment(Long id, AppointmentForm form, boolean canComplete) {
         Appointment appointment;
         if (id == null) {
             appointment = new Appointment();
@@ -48,6 +50,10 @@ public class AppointmentService {
         }
         LocalDateTime time = form.getAppointmentTime();
         LocalDateTime now = LocalDateTime.now(CLINIC_ZONE);
+        if (!canComplete && (appointment.getStatus() == AppointmentStatus.COMPLETED
+                || form.getStatus() == AppointmentStatus.COMPLETED)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
         if (appointment.getStatus() == AppointmentStatus.COMPLETED && form.getStatus() != AppointmentStatus.COMPLETED) {
             throw new FormException("status", "A completed appointment must keep its completed status");
         }
@@ -100,6 +106,22 @@ public class AppointmentService {
         }
         appointment.setStatus(AppointmentStatus.CANCELLED);
         log.info("Cancelled appointment record {}", id);
+    }
+
+    @Transactional
+    public void completeAppointment(Long id, Long doctorId) {
+        Appointment appointment = appointmentRepository.findByIdForUpdate(id).orElseThrow(EntityNotFoundException::new);
+        if (doctorId == null || !doctorId.equals(appointment.getDoctor().getId())) {
+            throw new EntityNotFoundException();
+        }
+        if (appointment.getStatus() != AppointmentStatus.BOOKED) {
+            throw new FormException("status", "Only a booked appointment can be completed");
+        }
+        if (appointment.getAppointmentTime().isAfter(LocalDateTime.now(CLINIC_ZONE))) {
+            throw new FormException("status", "An appointment cannot be completed before its start time");
+        }
+        appointment.setStatus(AppointmentStatus.COMPLETED);
+        log.info("Completed appointment record {}", id);
     }
 
     @Transactional

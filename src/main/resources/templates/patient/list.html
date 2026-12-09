@@ -12,9 +12,10 @@
         <header th:replace="~{fragments/layout :: header('patients')}">
         </header>
         <main class="container">
+            <div th:replace="~{fragments/layout :: topbar('Patient directory')}"></div>
             <div class="page-heading">
                 <div>
-                    <h1>Your patients</h1>
+                    <h1>Patients</h1>
                     <p class="subheading">Keep patient details organised and easy to find.</p>
                 </div>
                 <a class="button" th:href="@{/patients/new}">+ Register patient</a>
@@ -28,9 +29,16 @@
                         <span class="count" th:text="${#lists.size(patients)}"></span>
                     </h2>
                 </div>
+                <form class="filters" method="get">
+                    <label class="sr-only" for="search">Search the patient directory</label>
+                    <input id="search" type="search" name="search" maxlength="80"
+                           th:value="${search}" placeholder="Name or email address">
+                    <button class="button secondary" type="submit">Search</button>
+                    <a class="quiet-link" th:if="${!search.isEmpty()}" th:href="@{/patients}">Clear</a>
+                </form>
                 <div class="empty-state" th:if="${#lists.isEmpty(patients)}">
-                    <h3>No patients registered yet</h3>
-                    <p>Register a patient before booking their first appointment.</p>
+                    <h3 th:text="${search.isEmpty()} ? 'No patients yet' : 'No matching patients'"></h3>
+                    <p th:text="${search.isEmpty()} ? 'Register a patient before booking their first appointment.' : 'Try a different search or clear the filter.'"></p>
                 </div>
                 <div class="table-wrap" th:unless="${#lists.isEmpty(patients)}">
                     <table>
@@ -39,7 +47,7 @@
                                 <th>Patient</th>
                                 <th>Date of birth</th>
                                 <th>Contact</th>
-                                <th class="actions-heading">Actions</th>
+                                <th scope="col" class="actions-heading">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -56,7 +64,7 @@
                                 <td>
                                     <div class="row-actions">
                                         <a class="link-button" th:href="@{/patients/{id}/edit(id=${patient.id})}">Edit</a>
-                                        <form
+                                        <form th:if="${viewer.admin}"
                                             method="post"
                                             th:action="@{/patients/{id}/delete(id=${patient.id})}"
                                             data-confirm="Delete this patient? Patients with appointment records cannot be deleted.">

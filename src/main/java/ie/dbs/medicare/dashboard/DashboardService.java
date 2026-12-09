@@ -21,9 +21,16 @@ public class DashboardService {
         this.appointmentRepository = appointmentRepository;
     }
 
-    public DashboardSummary getSummary() {
+    public DashboardSummary getSummary(Long doctorId) {
         LocalDateTime now = LocalDateTime.now(AppointmentService.CLINIC_ZONE);
         LocalDateTime start = now.toLocalDate().atStartOfDay();
+        if (doctorId != null) {
+            long todayCount = appointmentRepository.countByDoctorIdAndStatusAndAppointmentTimeGreaterThanEqualAndAppointmentTimeLessThan(
+                    doctorId, AppointmentStatus.BOOKED, start, start.plusDays(1));
+            List<Appointment> upcoming = appointmentRepository.findTop6ByDoctorIdAndStatusAndAppointmentTimeGreaterThanEqualOrderByAppointmentTimeAsc(
+                    doctorId, AppointmentStatus.BOOKED, now);
+            return new DashboardSummary(0, 0, todayCount, upcoming);
+        }
         long doctorCount = doctorRepository.count();
         long patientCount = patientRepository.count();
         long todayCount = appointmentRepository.countByStatusAndAppointmentTimeGreaterThanEqualAndAppointmentTimeLessThan(

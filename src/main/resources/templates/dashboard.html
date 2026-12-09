@@ -3,69 +3,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Overview | MediCare</title>
+    <title>Clinic overview | MediCare</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
     <header th:replace="~{fragments/layout :: header('dashboard')}"></header>
     <main class="container">
-        <div class="page-heading">
-            <h1>MediCare dashboard</h1>
-            <p>Manage doctors, patients and appointments.</p>
-            <a class="button" th:href="@{/appointments/new}">Book appointment</a>
-        </div>
+        <div th:replace="~{fragments/layout :: topbar('Overview')}"></div>
+        <section class="overview-hero">
+            <div>
+                <p class="hero-date" th:text="${#temporals.format(clinicDate, 'EEEE, d MMMM yyyy')}"></p>
+                <h1 th:text="${viewer.doctor} ? 'Your clinic day' : 'Clinic overview'">Clinic overview</h1>
+                <p th:text="${viewer.doctor} ? 'Review your schedule and mark visits as completed.' : 'See what’s on today and keep the clinic schedule moving.'"></p>
+            </div>
+            <a th:if="${viewer.office}" class="button hero-button" th:href="@{/appointments/new}">+ Book appointment</a>
+            <a th:if="${viewer.doctor}" class="button hero-button" th:href="@{/appointments}">Open my schedule <span aria-hidden="true">→</span></a>
+        </section>
 
         <div class="stats">
-            <div class="stat-card">
-                <p>Registered doctors</p>
-                <strong th:text="${summary.doctorCount}">0</strong>
-                <a th:href="@{/doctors}">View doctors</a>
-            </div>
-            <div class="stat-card">
+            <article class="stat-card">
+                <p>Booked today</p>
+                <strong th:text="${summary.todayCount}">0</strong>
+                <a th:href="@{/appointments(status='BOOKED')}">View booked appointments <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="stat-card" th:if="${viewer.office}">
                 <p>Registered patients</p>
                 <strong th:text="${summary.patientCount}">0</strong>
-                <a th:href="@{/patients}">View patients</a>
-            </div>
-            <div class="stat-card">
-                <p>Today's booked appointments</p>
-                <strong th:text="${summary.todayCount}">0</strong>
-                <a th:href="@{/appointments}">View appointments</a>
-            </div>
+                <a th:href="@{/patients}">Open patient directory <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="stat-card" th:if="${viewer.office}">
+                <p>Clinic doctors</p>
+                <strong th:text="${summary.doctorCount}">0</strong>
+                <a th:href="@{/doctors}">Open doctor directory <span aria-hidden="true">→</span></a>
+            </article>
         </div>
 
         <section class="panel">
-            <h2>Next appointments</h2>
-            <p th:if="${#lists.isEmpty(summary.upcoming)}">No upcoming appointments.</p>
+            <div class="toolbar">
+                <h2>Upcoming appointments</h2>
+                <a class="quiet-link" th:href="@{/appointments}">Open diary <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(summary.upcoming)}">
+                <h3>No upcoming appointments</h3>
+                <p th:if="${viewer.office}">New bookings will appear here.</p>
+            </div>
             <div class="table-wrap" th:unless="${#lists.isEmpty(summary.upcoming)}">
                 <table>
-                    <thead>
-                        <tr>
-                            <th>Date and time</th>
-                            <th>Patient</th>
-                            <th>Doctor</th>
-                        </tr>
-                    </thead>
+                    <thead><tr><th scope="col">Date and time</th><th scope="col">Patient</th><th scope="col">Doctor</th><th scope="col">Status</th></tr></thead>
                     <tbody>
                         <tr th:each="appointment : ${summary.upcoming}">
-                            <td th:text="${#temporals.format(appointment.appointmentTime, 'dd MMM yyyy HH:mm')}"></td>
-                            <td>
-                                <span th:text="${appointment.patient.name}"></span>
-                            </td>
+                            <td><strong th:text="${#temporals.format(appointment.appointmentTime, 'EEE, dd MMM')}"></strong>
+                                <small class="record-id" th:text="${#temporals.format(appointment.appointmentTime, 'HH:mm')} + ' · 30 min'"></small></td>
+                            <td th:text="${appointment.patient.name}"></td>
                             <td th:text="${appointment.doctor.name}"></td>
+                            <td><span class="status booked">Booked</span></td>
                         </tr>
                     </tbody>
                 </table>
             </div>
-            <p><a th:href="@{/appointments}">View all appointments</a></p>
         </section>
-
-        <section class="panel">
-            <h2>Clinic setup</h2>
-            <p>Add a doctor and a patient before booking an appointment.</p>
-            <a class="button secondary" th:href="@{/doctors/new}">Add doctor</a>
-            <a class="button secondary" th:href="@{/patients/new}">Add patient</a>
-        </section>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
     </main>
-    <footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

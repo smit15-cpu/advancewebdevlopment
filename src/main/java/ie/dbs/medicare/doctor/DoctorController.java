@@ -1,5 +1,8 @@
 package ie.dbs.medicare.doctor;
 
+import ie.dbs.medicare.security.StaffOnly;
+import static ie.dbs.medicare.security.StaffRole.*;
+
 import ie.dbs.medicare.common.FormException;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -10,6 +13,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/doctors")
+@StaffOnly({ADMIN, RECEPTION})
 public class DoctorController {
     private final DoctorService doctorService;
 
@@ -18,22 +22,26 @@ public class DoctorController {
     }
 
     @GetMapping
-    public String list(Model model) {
-        model.addAttribute("doctors", doctorService.getDoctors());
+    public String list(@RequestParam(defaultValue = "") String search, Model model) {
+        model.addAttribute("doctors", doctorService.searchDoctors(search.strip()));
+        model.addAttribute("search", search.strip());
         return "doctor/list";
     }
 
+    @StaffOnly(ADMIN)
     @GetMapping("/new")
     public String createForm(Model model) {
         model.addAttribute("doctorForm", new DoctorForm());
         return "doctor/form";
     }
 
+    @StaffOnly(ADMIN)
     @PostMapping
     public String create(@Valid @ModelAttribute DoctorForm doctorForm, BindingResult errors, Model model, RedirectAttributes redirect) {
         return save(null, doctorForm, errors, model, redirect);
     }
 
+    @StaffOnly(ADMIN)
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
         model.addAttribute("doctorId", id);
@@ -41,6 +49,7 @@ public class DoctorController {
         return "doctor/form";
     }
 
+    @StaffOnly(ADMIN)
     @PostMapping("/{id}")
     public String update(@PathVariable Long id, @Valid @ModelAttribute DoctorForm doctorForm,
                          BindingResult errors, Model model, RedirectAttributes redirect) {
@@ -61,6 +70,7 @@ public class DoctorController {
         return "doctor/form";
     }
 
+    @StaffOnly(ADMIN)
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id, RedirectAttributes redirect) {
         try {

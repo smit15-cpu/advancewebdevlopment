@@ -26,6 +26,10 @@ public class PatientService {
         return patientRepository.findAllByOrderByNameAsc();
     }
 
+    public List<Patient> searchPatients(String search) {
+        return search.isEmpty() ? getPatients() : patientRepository.searchDirectory(search);
+    }
+
     public Patient getPatient(Long id) {
         return patientRepository.findById(id).orElseThrow(EntityNotFoundException::new);
     }

@@ -13,6 +13,12 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     long countByStatusAndAppointmentTimeGreaterThanEqualAndAppointmentTimeLessThan(AppointmentStatus status, LocalDateTime start, LocalDateTime end);
     @EntityGraph(attributePaths = {"doctor", "patient"})
     List<Appointment> findTop6ByStatusAndAppointmentTimeGreaterThanEqualOrderByAppointmentTimeAsc(AppointmentStatus status, LocalDateTime now);
+    long countByDoctorIdAndStatusAndAppointmentTimeGreaterThanEqualAndAppointmentTimeLessThan(
+            Long doctorId, AppointmentStatus status, LocalDateTime start, LocalDateTime end);
+
+    @EntityGraph(attributePaths = {"doctor", "patient"})
+    List<Appointment> findTop6ByDoctorIdAndStatusAndAppointmentTimeGreaterThanEqualOrderByAppointmentTimeAsc(
+            Long doctorId, AppointmentStatus status, LocalDateTime now);
 
     @EntityGraph(attributePaths = {"doctor", "patient"})
     Optional<Appointment> findOneById(Long id);
@@ -29,7 +35,13 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
                         @Param("time") LocalDateTime time, @Param("excludedId") Long excludedId);
     @Query("""
         select a from Appointment a join fetch a.doctor join fetch a.patient
-        order by a.appointmentTime desc
+        where coalesce(:doctorId, a.doctor.id) = a.doctor.id
+          and coalesce(:status, a.status) = a.status
+          and (locate(lower(:search), lower(a.doctor.name)) > 0
+               or locate(lower(:search), lower(a.patient.name)) > 0)
+        order by a.appointmentTime desc, a.id desc
         """)
-    List<Appointment> findAllWithPeopleOrderByAppointmentTimeDesc();
+    List<Appointment> searchAppointments(@Param("doctorId") Long doctorId,
+                                         @Param("search") String search,
+                                         @Param("status") AppointmentStatus status);
 }

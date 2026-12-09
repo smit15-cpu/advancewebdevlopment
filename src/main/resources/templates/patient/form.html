@@ -10,6 +10,7 @@
         <header th:replace="~{fragments/layout :: header('patients')}">
         </header>
         <main class="container form-container">
+            <div th:replace="~{fragments/layout :: topbar('Patient directory')}"></div>
             <a class="back-link" th:href="@{/patients}">
                 &larr;
                 Patient directory

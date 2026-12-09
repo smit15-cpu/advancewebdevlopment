@@ -10,6 +10,7 @@
         <header th:replace="~{fragments/layout :: header('appointments')}">
         </header>
         <main class="container form-container">
+            <div th:replace="~{fragments/layout :: topbar('Appointments')}"></div>
             <a class="back-link" th:href="@{/appointments}">
                 &larr;
                 Clinic diary
@@ -23,7 +24,7 @@
             </div>
             <div class="alert notice" th:if="${#lists.isEmpty(doctors) or #lists.isEmpty(patients)}">
                 Add at least one
-                <a th:href="@{/doctors/new}">doctor</a>
+                <a th:href="${viewer.admin} ? @{/doctors/new} : @{/doctors}">doctor</a>
                 and one
                 <a th:href="@{/patients/new}">patient</a>
                 before booking an appointment.
