@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Appointments | MediCare</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body>
+    <header th:replace="~{fragments/layout :: header('appointments')}"></header>
+    <main class="container">
+        <div th:replace="~{fragments/layout :: topbar('Appointments')}"></div>
+        <div class="page-heading">
+            <div>
+                <h1 th:text="${viewer.doctor} ? 'My appointments' : 'Appointments'"></h1>
+                <p class="subheading">30-minute visits, weekdays from 09:00 to 17:00 Dublin time.</p>
+            </div>
+            <a class="button" th:if="${viewer.office}" th:href="@{/appointments/new}">+ Book appointment</a>
+        </div>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <section class="panel">
+            <div class="toolbar"><h2>Clinic diary <span class="count" th:text="${#lists.size(appointments)}"></span></h2></div>
+            <form class="filters" method="get">
+                <label class="sr-only" for="search">Search by doctor or patient name</label>
+                <input id="search" type="search" name="search" maxlength="80"
+                       th:value="${search}" placeholder="Search patient or doctor">
+                <label class="sr-only" for="filter-status">Appointment status</label>
+                <select id="filter-status" name="status">
+                    <option value="">All statuses</option>
+                    <option th:each="option : ${statuses}" th:value="${option.name()}"
+                            th:text="${option.label}" th:selected="${selectedStatus == option}"></option>
+                </select>
+                <button class="button secondary" type="submit">Filter</button>
+                <a class="quiet-link" th:if="${!search.isEmpty() or selectedStatus != null}" th:href="@{/appointments}">Clear</a>
+            </form>
+            <div class="empty-state" th:if="${#lists.isEmpty(appointments)}">
+                <h3>No appointments to show</h3>
+                <p th:if="${!search.isEmpty() or selectedStatus != null}">Try a different search or clear the filters.</p>
+            </div>
+            <div class="table-wrap" th:unless="${#lists.isEmpty(appointments)}">
+                <table>
+                    <thead>
+                        <tr><th scope="col">Date and time</th><th scope="col">Patient</th><th scope="col">Doctor</th>
+                            <th scope="col">Status</th><th scope="col">Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="appointment : ${appointments}">
+                            <td><strong th:text="${#temporals.format(appointment.appointmentTime, 'dd MMM yyyy')}"></strong>
+                                <small class="record-id" th:text="${#temporals.format(appointment.appointmentTime, 'HH:mm')} + ' · 30 min'"></small></td>
+                            <td><strong th:text="${appointment.patient.name}"></strong>
+                                <small class="record-id visit-reason" th:text="${appointment.reason}"></small></td>
+                            <td><span th:text="${appointment.doctor.name}"></span>
+                                <small class="record-id" th:text="${appointment.doctor.specialisation}"></small></td>
+                            <td><span class="status" th:classappend="${#strings.toLowerCase(appointment.status.name())}" th:text="${appointment.status.label}"></span></td>
+                            <td>
+                                <div class="row-actions">
+                                    <a class="link-button" th:if="${viewer.admin or (viewer.office and appointment.status.name() != 'COMPLETED')}"
+                                       th:href="@{/appointments/{id}/edit(id=${appointment.id})}">Edit</a>
+                                    <form th:if="${viewer.office and appointment.status.name() == 'BOOKED'}" method="post"
+                                          th:action="@{/appointments/{id}/cancel(id=${appointment.id})}"
+                                          data-confirm="Cancel this appointment and free the slot?">
+                                        <button class="link-button" type="submit">Cancel</button>
+                                    </form>
+                                    <form th:if="${viewer.admin}" method="post" th:action="@{/appointments/{id}/delete(id=${appointment.id})}"
+                                          data-confirm="Permanently delete this appointment?">
+                                        <button class="link-button danger" type="submit">Delete</button>
+                                    </form>
+                                    <form th:if="${viewer.doctor and appointment.status.name() == 'BOOKED' and !appointment.appointmentTime.isAfter(clinicNow)}"
+                                          method="post" th:action="@{/appointments/{id}/complete(id=${appointment.id})}">
+                                        <button class="link-button" type="submit">Mark complete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </main>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Appointment details | MediCare</title>
+        <link rel="stylesheet" th:href="@{/css/style.css}">
+    </head>
+    <body>
+        <header th:replace="~{fragments/layout :: header('appointments')}">
+        </header>
+        <main class="container form-container">
+            <div th:replace="~{fragments/layout :: topbar('Appointments')}"></div>
+            <a class="back-link" th:href="@{/appointments}">
+                &larr;
+                Clinic diary
+            </a>
+            <div class="page-heading">
+                <div>
+                    <h1 th:text="${appointmentId == null} ? 'Book an appointment' : 'Edit appointment'">
+                    </h1>
+                    <p class="subheading">Select a doctor, patient and appointment time.</p>
+                </div>
+            </div>
+            <div class="alert notice" th:if="${#lists.isEmpty(doctors) or #lists.isEmpty(patients)}">
+                Add at least one
+                <a th:href="${viewer.admin} ? @{/doctors/new} : @{/doctors}">doctor</a>
+                and one
+                <a th:href="@{/patients/new}">patient</a>
+                before booking an appointment.
+            </div>
+            <form
+                class="panel record-form"
+                method="post"
+                th:action="${appointmentId == null} ? @{/appointments} : @{/appointments/{id}(id=${appointmentId})}"
+                th:object="${appointmentForm}">
+                <p class="form-intro">All fields are required. Appointments last 30 minutes.</p>
+                <p class="alert error" th:if="${#fields.hasAnyErrors()}" role="alert">Please check the highlighted fields.</p>
+                <div class="field">
+                    <label for="doctorId">Doctor</label>
+                    <select id="doctorId" th:field="*{doctorId}" required th:errorclass="invalid">
+                        <option value="">Choose a doctor</option>
+                        <option th:each="doctor : ${doctors}" th:value="${doctor.id}" th:text="${doctor.name} + ' — ' + ${doctor.specialisation}"></option>
+                    </select>
+                    <p class="field-error" th:errors="*{doctorId}"></p>
+                </div>
+                <div class="field">
+                    <label for="patientId">Patient</label>
+                    <select id="patientId" th:field="*{patientId}" required th:errorclass="invalid">
+                        <option value="">Choose a patient</option>
+                        <option th:each="patient : ${patients}" th:value="${patient.id}" th:text="${patient.name} + ' (#' + ${patient.id} + ')'"></option>
+                    </select>
+                    <p class="field-error" th:errors="*{patientId}"></p>
+                </div>
+                <div class="field">
+                    <label for="appointmentTime">Date and time</label>
+                    <input
+                        id="appointmentTime"
+                        type="datetime-local"
+                        th:field="*{appointmentTime}"
+                        step="1800"
+                        required
+                        th:errorclass="invalid"
+                        aria-describedby="slot-help">
+                    <small id="slot-help" class="help-text">Dublin time. Monday–Friday, 09:00–16:30, on the hour or half-hour.</small>
+                    <p class="field-error" th:errors="*{appointmentTime}"></p>
+                </div>
+                <div>
+                    <input th:if="${appointmentId == null}" type="hidden" name="status" value="BOOKED">
+                    <div class="field" th:if="${appointmentId != null}">
+                        <label for="status">Status</label>
+                        <select id="status" th:field="*{status}" required th:errorclass="invalid">
+                            <option th:each="option : ${statuses}" th:value="${option.name()}" th:text="${option.label}"></option>
+                        </select>
+                    </div>
+                    <p class="field-error" th:errors="*{status}"></p>
+                </div>
+                <div class="field">
+                    <label for="reason">Reason for visit</label>
+                    <textarea
+                        id="reason"
+                        th:field="*{reason}"
+                        rows="3"
+                        maxlength="500"
+                        required
+                        placeholder="A brief description, e.g. routine check-up"
+                        th:errorclass="invalid">
+                    </textarea>
+                    <p class="field-error" th:errors="*{reason}"></p>
+                </div>
+                <div class="form-actions">
+                    <a class="button secondary" th:href="@{/appointments}">Back to diary</a>
+                    <button class="button" type="submit" th:disabled="${#lists.isEmpty(doctors) or #lists.isEmpty(patients)}">Save appointment</button>
+                </div>
+            </form>
+        </main>
+        <footer th:replace="~{fragments/layout :: footer}">
+        </footer>
+    </body>
+</html>

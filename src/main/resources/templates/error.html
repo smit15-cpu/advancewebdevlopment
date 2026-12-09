@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Request unavailable | MediCare</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="container error-page">
+    <section class="panel">
+        <p class="eyebrow" th:text="${status}">Error</p>
+        <div th:switch="${status}">
+            <div th:case="403"><h1>Access denied</h1><p>Your account cannot perform this action, or your form expired. Return to the app and try again.</p></div>
+            <div th:case="404"><h1>Page or record not found</h1><p>The link may be out of date or the record may have been removed.</p></div>
+            <div th:case="409"><h1>The change couldn’t be saved</h1><p>It conflicts with an existing record. Return to the list and check the current details.</p></div>
+            <div th:case="*"><h1>We couldn’t complete the request</h1><p>Return to the app and try again.</p></div>
+        </div>
+        <a class="button" th:href="@{/}">Return to overview</a>
+    </section>
+</main>
+</body>
+</html>

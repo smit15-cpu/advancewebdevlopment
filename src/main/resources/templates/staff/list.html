@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Staff accounts | MediCare</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/layout :: header('staff')}"></header>
+    <main class="container">
+        <div th:replace="~{fragments/layout :: topbar('Staff accounts')}"></div>
+        <div class="page-heading">
+            <div><h1>Staff accounts</h1><p class="subheading">Set up sign-in access for the clinic team.</p></div>
+            <a class="button" th:href="@{/staff/new}">+ Add staff account</a>
+        </div>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <section class="panel">
+            <div class="toolbar"><h2>Accounts <span class="count" th:text="${#lists.size(accounts)}"></span></h2></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th scope="col">Name</th><th scope="col">Username</th><th scope="col">Role</th><th scope="col">Linked doctor</th></tr></thead>
+                    <tbody>
+                        <tr th:each="account : ${accounts}">
+                            <td><strong th:text="${account.displayName}"></strong></td>
+                            <td th:text="${account.username}"></td>
+                            <td><span class="status booked" th:text="${account.role.label}"></span></td>
+                            <td th:text="${account.doctor == null ? '—' : account.doctor.name}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

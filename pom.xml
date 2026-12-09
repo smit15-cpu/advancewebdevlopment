@@ -9,10 +9,10 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>ie.dbs</groupId>
-    <artifactId>advancedwebdemo</artifactId>
+    <artifactId>medicare</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>advancedwebdemo</name>
-    <description>advancedwebdemo</description>
+    <name>medicare</name>
+    <description>Doctor Appointment and Patient Management System</description>
     <url/>
     <licenses>
         <license/>
@@ -28,6 +28,7 @@
     </scm>
     <properties>
         <java.version>21</java.version>
+        <start-class>ie.dbs.medicare.MediCareApplication</start-class>
     </properties>
     <dependencies>
         <dependency>
