@@ -1,0 +1,242 @@
+/* Page colours and text */
+body {
+    margin: 0;
+    background-color: #f3f5f7;
+    color: #263238;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+a {
+    color: #21618c;
+}
+
+/* Header and menu */
+.site-header {
+    padding: 18px;
+    background-color: #ffffff;
+    border-bottom: 2px solid #21618c;
+}
+
+.site-title {
+    margin: 0 0 12px;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+nav a {
+    display: inline-block;
+    padding: 8px 12px;
+    margin: 0 5px 5px 0;
+    text-decoration: none;
+}
+
+nav a:hover, nav a.active {
+    background-color: #e2edf5;
+}
+
+/* Main content */
+.container {
+    max-width: 1050px;
+    margin: 25px auto;
+    padding: 0 20px;
+}
+
+h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+h2 {
+    font-size: 21px;
+    margin-top: 0;
+}
+
+.page-heading {
+    margin-bottom: 20px;
+}
+
+.subheading, .record-id, .help-text, .table-note {
+    color: #555555;
+}
+
+.panel, .stat-card {
+    background-color: #ffffff;
+    border: 1px solid #ccd3d9;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+}
+
+.stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.stat-card {
+    flex: 1;
+    min-width: 180px;
+}
+
+.stat-card strong {
+    display: block;
+    font-size: 30px;
+    margin: 10px 0;
+}
+
+/* Tables */
+.toolbar {
+    margin-bottom: 20px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #ccd3d9;
+    text-align: left;
+}
+
+th {
+    background-color: #e2edf5;
+}
+
+.record-id {
+    display: block;
+}
+
+.row-actions form {
+    display: inline;
+    margin-left: 10px;
+}
+
+.count {
+    font-size: 16px;
+    color: #555555;
+}
+
+.empty-state {
+    padding: 20px 0;
+}
+
+/* Forms */
+.form-container {
+    max-width: 650px;
+}
+
+.field {
+    margin-bottom: 18px;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+input, select, textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 9px;
+    border: 1px solid #8997a2;
+    border-radius: 3px;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+}
+
+.help-text {
+    display: block;
+    margin-top: 5px;
+}
+
+.form-actions {
+    margin-top: 20px;
+}
+
+/* Buttons */
+.button {
+    display: inline-block;
+    background-color: #21618c;
+    color: #ffffff;
+    border: 1px solid #21618c;
+    border-radius: 3px;
+    padding: 9px 14px;
+    margin: 5px 5px 5px 0;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover {
+    background-color: #174665;
+}
+
+.secondary {
+    background-color: #ffffff;
+    color: #21618c;
+}
+
+.secondary:hover {
+    background-color: #e2edf5;
+}
+
+.button:disabled {
+    background-color: #dddddd;
+    color: #555555;
+    cursor: default;
+}
+
+.link-button {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #21618c;
+    font-size: 16px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Messages */
+.alert {
+    padding: 12px;
+    border: 1px solid #ccd3d9;
+    background-color: #ffffff;
+}
+
+.success {
+    background-color: #e6f3e6;
+}
+
+.error, .notice {
+    background-color: #fff0e5;
+}
+
+.field-error, .danger {
+    color: #a32121;
+}
+
+.invalid {
+    border-color: #a32121;
+}
+
+footer {
+    padding: 15px;
+    text-align: center;
+    color: #555555;
+}
+
+/* Edit and Cancel are visible placeholders for a later stage. */
+.link-button:disabled {
+    color: #777777;
+    text-decoration: none;
+    cursor: default;
+}

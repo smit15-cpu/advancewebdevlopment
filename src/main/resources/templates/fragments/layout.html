@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <body>
+        <header class="site-header" th:fragment="header(active)">
+            <p class="site-title">MediCare</p>
+            <nav aria-label="Main navigation">
+                <a th:href="@{/}" th:classappend="${active == 'dashboard'} ? 'active'">Overview</a>
+                <a th:href="@{/doctors}" th:classappend="${active == 'doctors'} ? 'active'">Doctors</a>
+                <a th:href="@{/patients}" th:classappend="${active == 'patients'} ? 'active'">Patients</a>
+                <a th:href="@{/appointments}" th:classappend="${active == 'appointments'} ? 'active'">Appointments</a>
+            </nav>
+        </header>
+        <div th:fragment="alerts" class="alerts" aria-live="polite">
+            <p th:if="${success}" class="alert success" role="status" th:text="${success}"></p>
+            <p th:if="${error}" class="alert error" role="alert" th:text="${error}"></p>
+        </div>
+        <footer th:fragment="footer">
+            <p>MediCare - Doctor Appointment and Patient Management System</p>
+        </footer>
+    </body>
+</html>

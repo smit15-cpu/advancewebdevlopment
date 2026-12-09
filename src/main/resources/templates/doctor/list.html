@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Doctors | MediCare</title>
+        <link rel="stylesheet" th:href="@{/css/style.css}">
+        <script defer th:src="@{/js/app.js}">
+        </script>
+    </head>
+    <body>
+        <header th:replace="~{fragments/layout :: header('doctors')}">
+        </header>
+        <main class="container">
+            <div class="page-heading">
+                <div>
+                    <h1>Doctors</h1>
+                    <p class="subheading">Manage the clinic team and their contact details.</p>
+                </div>
+                <a class="button" th:href="@{/doctors/new}">Add doctor</a>
+            </div>
+            <div th:replace="~{fragments/layout :: alerts}">
+            </div>
+            <section class="panel">
+                <div class="toolbar">
+                    <h2>
+                        Doctor directory
+                        <span class="count" th:text="${#lists.size(doctors)}"></span>
+                    </h2>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(doctors)}">
+                    <h3>No doctors added yet</h3>
+                    <p>Add your first doctor to start booking appointments.</p>
+                </div>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(doctors)}">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Doctor</th>
+                                <th>Specialisation</th>
+                                <th>Contact</th>
+                                <th class="actions-heading">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="doctor : ${doctors}">
+                                <td>
+                                    <strong th:text="${doctor.name}"></strong>
+                                    <small class="record-id" th:text="'Doctor #' + ${doctor.id}"></small>
+                                </td>
+                                <td>
+                                    <span th:text="${doctor.specialisation}"></span>
+                                </td>
+                                <td>
+                                    <span th:text="${doctor.email}"></span>
+                                    <small class="record-id" th:text="${doctor.phone}"></small>
+                                </td>
+                                <td>
+                                    <div class="row-actions">
+                                        <a class="link-button" th:href="@{/doctors/{id}/edit(id=${doctor.id})}">Edit</a>
+                                        <form
+                                            method="post"
+                                            th:action="@{/doctors/{id}/delete(id=${doctor.id})}"
+                                            data-confirm="Delete this doctor? Doctors with appointment records cannot be deleted.">
+                                            <button class="link-button danger" type="submit">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+        <footer th:replace="~{fragments/layout :: footer}">
+        </footer>
+    </body>
+</html>

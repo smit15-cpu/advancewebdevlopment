@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Appointments | MediCare</title>
+        <link rel="stylesheet" th:href="@{/css/style.css}">
+        <script defer th:src="@{/js/app.js}">
+        </script>
+    </head>
+    <body>
+        <header th:replace="~{fragments/layout :: header('appointments')}">
+        </header>
+        <main class="container">
+            <div class="page-heading">
+                <div>
+                    <h1>Appointments</h1>
+                    <p class="subheading">View and book clinic appointments. Editing and cancellation are planned.</p>
+                </div>
+                <a class="button" th:href="@{/appointments/new}">Book appointment</a>
+            </div>
+            <div th:replace="~{fragments/layout :: alerts}">
+            </div>
+            <section class="panel">
+                <div class="toolbar">
+                    <h2>
+                        Clinic diary
+                        <span class="count" th:text="${#lists.size(appointments)}"></span>
+                    </h2>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(appointments)}">
+                    <h3>No appointments to show</h3>
+                    <p>Book an appointment to get started.</p>
+                </div>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(appointments)}">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date and time</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Status</th>
+                                <th class="actions-heading">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="appointment : ${appointments}">
+                                <td>
+                                    <strong th:text="${#temporals.format(appointment.appointmentTime, 'dd MMM yyyy')}"></strong>
+                                    <small class="record-id" th:text="${#temporals.format(appointment.appointmentTime, 'HH:mm')} + ' · 30 min'"></small>
+                                </td>
+                                <td th:text="${appointment.patient.name}"></td>
+                                <td>
+                                    <span th:text="${appointment.doctor.name}"></span>
+                                    <small class="record-id" th:text="${appointment.doctor.specialisation}"></small>
+                                </td>
+                                <td>
+                                    <span th:text="${appointment.status.label}"></span>
+                                </td>
+                                <td>
+                                    <div class="row-actions">
+                                        <a class="link-button" th:href="@{/appointments/{id}/edit(id=${appointment.id})}">Edit</a>
+                                        <form th:if="${appointment.status.name() == 'BOOKED'}" method="post"
+                                              th:action="@{/appointments/{id}/cancel(id=${appointment.id})}"
+                                              data-confirm="Cancel this appointment and free the slot?">
+                                            <button class="link-button" type="submit">Cancel</button>
+                                        </form>
+                                        <form
+                                            method="post"
+                                            th:action="@{/appointments/{id}/delete(id=${appointment.id})}"
+                                            data-confirm="Permanently delete this appointment? This removes the record from the diary.">
+                                            <button class="link-button danger" type="submit">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <p class="table-note">All visits last 30 minutes. Clinic hours: Monday–Friday, 09:00–17:00. All times are Dublin local time.</p>
+        </main>
+        <footer th:replace="~{fragments/layout :: footer}">
+        </footer>
+    </body>
+</html>

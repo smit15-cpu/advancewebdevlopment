@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Patients | MediCare</title>
+        <link rel="stylesheet" th:href="@{/css/style.css}">
+        <script defer th:src="@{/js/app.js}">
+        </script>
+    </head>
+    <body>
+        <header th:replace="~{fragments/layout :: header('patients')}">
+        </header>
+        <main class="container">
+            <div class="page-heading">
+                <div>
+                    <h1>Your patients</h1>
+                    <p class="subheading">Keep patient details organised and easy to find.</p>
+                </div>
+                <a class="button" th:href="@{/patients/new}">+ Register patient</a>
+            </div>
+            <div th:replace="~{fragments/layout :: alerts}">
+            </div>
+            <section class="panel">
+                <div class="toolbar">
+                    <h2>
+                        Patient directory
+                        <span class="count" th:text="${#lists.size(patients)}"></span>
+                    </h2>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(patients)}">
+                    <h3>No patients registered yet</h3>
+                    <p>Register a patient before booking their first appointment.</p>
+                </div>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(patients)}">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Date of birth</th>
+                                <th>Contact</th>
+                                <th class="actions-heading">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="patient : ${patients}">
+                                <td>
+                                    <strong th:text="${patient.name}"></strong>
+                                    <small class="record-id" th:text="'Patient #' + ${patient.id}"></small>
+                                </td>
+                                <td th:text="${#temporals.format(patient.dateOfBirth, 'dd MMM yyyy')}"></td>
+                                <td>
+                                    <span th:text="${patient.email}"></span>
+                                    <small class="record-id" th:text="${patient.phone}"></small>
+                                </td>
+                                <td>
+                                    <div class="row-actions">
+                                        <a class="link-button" th:href="@{/patients/{id}/edit(id=${patient.id})}">Edit</a>
+                                        <form
+                                            method="post"
+                                            th:action="@{/patients/{id}/delete(id=${patient.id})}"
+                                            data-confirm="Delete this patient? Patients with appointment records cannot be deleted.">
+                                            <button class="link-button danger" type="submit">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+        <footer th:replace="~{fragments/layout :: footer}">
+        </footer>
+    </body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Overview | MediCare</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/layout :: header('dashboard')}"></header>
+    <main class="container">
+        <div class="page-heading">
+            <h1>MediCare dashboard</h1>
+            <p>Manage doctors, patients and appointments.</p>
+            <a class="button" th:href="@{/appointments/new}">Book appointment</a>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <p>Registered doctors</p>
+                <strong th:text="${summary.doctorCount}">0</strong>
+                <a th:href="@{/doctors}">View doctors</a>
+            </div>
+            <div class="stat-card">
+                <p>Registered patients</p>
+                <strong th:text="${summary.patientCount}">0</strong>
+                <a th:href="@{/patients}">View patients</a>
+            </div>
+            <div class="stat-card">
+                <p>Today's booked appointments</p>
+                <strong th:text="${summary.todayCount}">0</strong>
+                <a th:href="@{/appointments}">View appointments</a>
+            </div>
+        </div>
+
+        <section class="panel">
+            <h2>Next appointments</h2>
+            <p th:if="${#lists.isEmpty(summary.upcoming)}">No upcoming appointments.</p>
+            <div class="table-wrap" th:unless="${#lists.isEmpty(summary.upcoming)}">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date and time</th>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="appointment : ${summary.upcoming}">
+                            <td th:text="${#temporals.format(appointment.appointmentTime, 'dd MMM yyyy HH:mm')}"></td>
+                            <td>
+                                <span th:text="${appointment.patient.name}"></span>
+                            </td>
+                            <td th:text="${appointment.doctor.name}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p><a th:href="@{/appointments}">View all appointments</a></p>
+        </section>
+
+        <section class="panel">
+            <h2>Clinic setup</h2>
+            <p>Add a doctor and a patient before booking an appointment.</p>
+            <a class="button secondary" th:href="@{/doctors/new}">Add doctor</a>
+            <a class="button secondary" th:href="@{/patients/new}">Add patient</a>
+        </section>
+    </main>
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

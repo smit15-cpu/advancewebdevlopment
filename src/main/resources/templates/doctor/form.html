@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Doctor details | MediCare</title>
+        <link rel="stylesheet" th:href="@{/css/style.css}">
+    </head>
+    <body>
+        <header th:replace="~{fragments/layout :: header('doctors')}">
+        </header>
+        <main class="container form-container">
+            <a class="back-link" th:href="@{/doctors}">
+                &larr;
+                Doctor directory
+            </a>
+            <div class="page-heading">
+                <div>
+                    <h1 th:text="${doctorId == null} ? 'Add a doctor' : 'Edit doctor'">
+                    </h1>
+                    <p class="subheading">Enter the doctor contact details and specialisation.</p>
+                </div>
+            </div>
+            <form
+                class="panel record-form"
+                method="post"
+                th:action="${doctorId == null} ? @{/doctors} : @{/doctors/{id}(id=${doctorId})}"
+                th:object="${doctorForm}">
+                <p class="form-intro">All fields are required.</p>
+                <p class="alert error" th:if="${#fields.hasAnyErrors()}" role="alert">Please check the highlighted fields.</p>
+                <div class="field">
+                    <label for="name">Full name</label>
+                    <input id="name" th:field="*{name}" required minlength="2" maxlength="100" autocomplete="name" th:errorclass="invalid">
+                    <p class="field-error" th:errors="*{name}"></p>
+                </div>
+                <div class="field">
+                    <label for="specialisation">Specialisation</label>
+                    <input
+                        id="specialisation"
+                        th:field="*{specialisation}"
+                        placeholder="e.g. General Practice"
+                        required
+                        maxlength="80"
+                        th:errorclass="invalid">
+                    <p class="field-error" th:errors="*{specialisation}"></p>
+                </div>
+                <div>
+                    <div class="field">
+                        <label for="email">Email address</label>
+                        <input
+                            id="email"
+                            type="email"
+                            th:field="*{email}"
+                            required
+                            maxlength="160"
+                            autocomplete="email"
+                            th:errorclass="invalid">
+                        <p class="field-error" th:errors="*{email}"></p>
+                    </div>
+                    <div class="field">
+                        <label for="phone">Phone number</label>
+                        <input
+                            id="phone"
+                            type="tel"
+                            th:field="*{phone}"
+                            required
+                            minlength="7"
+                            maxlength="25"
+                            autocomplete="tel"
+                            th:errorclass="invalid">
+                        <p class="field-error" th:errors="*{phone}"></p>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <a class="button secondary" th:href="@{/doctors}">Cancel</a>
+                    <button class="button" type="submit">Save doctor</button>
+                </div>
+            </form>
+        </main>
+        <footer th:replace="~{fragments/layout :: footer}">
+        </footer>
+    </body>
+</html>
