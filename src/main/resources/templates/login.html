@@ -6,35 +6,42 @@
     <title>Staff sign-in | MediCare</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
+<body class="login-page">
     <main class="login-panel">
-        <h1>MediCare</h1>
-        <p class="subheading">Staff sign-in</p>
+        <div class="login-content">
+            <p class="login-brand">MediCare</p>
+            <h1>Staff sign-in</h1>
+            <p class="subheading">Sign in with your clinic account.</p>
 
-        <p class="alert error" role="alert" th:if="${param.error}">
-            The username or password was incorrect.
-        </p>
-        <p class="alert error" role="alert" th:if="${loginLimited}">
-            Too many sign-in attempts. Try again in two minutes.
-        </p>
-        <p class="alert success" role="status" th:if="${param.signedOut}">
-            You have signed out.
-        </p>
+            <p class="alert error" role="alert" th:if="${param.error}">
+                The username or password was incorrect.
+            </p>
+            <p class="alert error" role="alert" th:if="${loginLimited}">
+                Too many sign-in attempts. Try again in two minutes.
+            </p>
+            <p class="alert success" role="status" th:if="${param.signedOut}">
+                You have signed out.
+            </p>
 
-        <form method="post" th:action="@{/login}">
-            <div class="field">
-                <label for="username">Username</label>
-                <input id="username" name="username" maxlength="50" autocomplete="username" required autofocus>
-            </div>
+            <form method="post" th:action="@{/login}">
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input id="username" name="username" maxlength="50" autocomplete="username" required autofocus>
+                </div>
 
-            <div class="field">
-                <label for="password">Password</label>
-                <input id="password" name="password" type="password"
-                       maxlength="128" autocomplete="current-password" required>
-            </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password"
+                           maxlength="128" autocomplete="current-password" required>
+                </div>
 
-            <button class="button" type="submit">Sign in</button>
-        </form>
+                <button class="button" type="submit">Sign in</button>
+            </form>
+        </div>
+
+        <div class="login-art">
+            <img th:src="@{/images/staff-sign-in.svg}" alt="" width="318" height="318">
+        </div>
     </main>
 </body>
 </html>

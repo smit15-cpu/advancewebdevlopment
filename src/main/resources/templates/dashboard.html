@@ -10,13 +10,14 @@
     <header th:replace="~{fragments/layout :: header('dashboard')}"></header>
 
     <main class="container">
-        <div class="page-heading">
+        <div class="dashboard-banner">
             <div>
+                <p class="dashboard-date" th:text="${#temporals.format(clinicDate, 'EEEE, d MMMM yyyy')}"></p>
                 <h1 th:text="${viewer.doctor} ? 'Your clinic day' : 'Clinic overview'">Clinic overview</h1>
-                <p class="subheading" th:text="${#temporals.format(clinicDate, 'EEEE, d MMMM yyyy')}"></p>
+                <a th:if="${viewer.office}" class="button" th:href="@{/appointments/new}">Book appointment</a>
+                <a th:if="${viewer.doctor}" class="button" th:href="@{/appointments}">Open my schedule</a>
             </div>
-            <a th:if="${viewer.office}" class="button" th:href="@{/appointments/new}">Book appointment</a>
-            <a th:if="${viewer.doctor}" class="button" th:href="@{/appointments}">Open my schedule</a>
+            <img th:src="@{/images/clinic-desk.svg}" alt="" width="190" height="190">
         </div>
 
         <section class="summary" aria-label="Clinic totals">
@@ -25,12 +26,12 @@
                 <strong th:text="${summary.todayCount}">0</strong>
                 <small>View booked appointments</small>
             </a>
-            <a class="summary-card" th:if="${viewer.office}" th:href="@{/patients}">
+            <a class="summary-card patient-total" th:if="${viewer.office}" th:href="@{/patients}">
                 <span>Registered patients</span>
                 <strong th:text="${summary.patientCount}">0</strong>
                 <small>Open patient directory</small>
             </a>
-            <a class="summary-card" th:if="${viewer.office}" th:href="@{/doctors}">
+            <a class="summary-card doctor-total" th:if="${viewer.office}" th:href="@{/doctors}">
                 <span>Clinic doctors</span>
                 <strong th:text="${summary.doctorCount}">0</strong>
                 <small>Open doctor directory</small>
