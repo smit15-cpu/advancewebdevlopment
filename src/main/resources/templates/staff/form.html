@@ -8,11 +8,14 @@
 </head>
 <body>
     <header th:replace="~{fragments/layout :: header('staff')}"></header>
-    <main class="container form-container">
-        <div th:replace="~{fragments/layout :: topbar('Staff accounts')}"></div>
+
+    <main class="container">
         <a class="back-link" th:href="@{/staff}">&larr; Staff accounts</a>
         <div class="page-heading">
-            <div><h1>Add staff account</h1><p class="subheading">Choose a role and set a sign-in password.</p></div>
+            <div>
+                <h1>Add staff account</h1>
+                <p class="subheading">Choose a role and set a sign-in password.</p>
+            </div>
         </div>
         <form class="panel record-form" method="post" th:action="@{/staff}" th:object="${staffForm}">
             <p class="alert error" th:if="${#fields.hasAnyErrors()}" role="alert">Please check the highlighted fields.</p>

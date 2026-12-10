@@ -1,85 +1,88 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Patient details | MediCare</title>
-        <link rel="stylesheet" th:href="@{/css/style.css}">
-    </head>
-    <body>
-        <header th:replace="~{fragments/layout :: header('patients')}">
-        </header>
-        <main class="container form-container">
-            <div th:replace="~{fragments/layout :: topbar('Patient directory')}"></div>
-            <a class="back-link" th:href="@{/patients}">
-                &larr;
-                Patient directory
-            </a>
-            <div class="page-heading">
-                <div>
-                    <h1 th:text="${patientId == null} ? 'Register a patient' : 'Edit patient'">
-                    </h1>
-                    <p class="subheading">Enter the patient contact details and date of birth.</p>
-                </div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Patient details | MediCare</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/layout :: header('patients')}"></header>
+
+    <main class="container">
+        <a class="back-link" th:href="@{/patients}">&larr; Patient directory</a>
+
+        <div class="page-heading entry-heading">
+            <div>
+                <h1 th:text="${patientId == null} ? 'Register a patient' : 'Edit patient'"></h1>
+                <p class="subheading">Enter the patient’s contact details and date of birth.</p>
             </div>
-            <form
-                class="panel record-form"
-                method="post"
-                th:action="${patientId == null} ? @{/patients} : @{/patients/{id}(id=${patientId})}"
-                th:object="${patientForm}">
-                <p class="form-intro">All fields are required.</p>
-                <p class="alert error" th:if="${#fields.hasAnyErrors()}" role="alert">Please check the highlighted fields.</p>
-                <div>
-                    <div class="field">
-                        <label for="name">Full name</label>
-                        <input
-                            id="name"
-                            th:field="*{name}"
-                            required
-                            minlength="2"
-                            maxlength="100"
-                            autocomplete="name"
-                            th:errorclass="invalid">
-                        <p class="field-error" th:errors="*{name}"></p>
+        </div>
+
+        <div class="entry-layout">
+            <form class="panel entry-form"
+                  method="post"
+                  th:action="${patientId == null} ? @{/patients} : @{/patients/{id}(id=${patientId})}"
+                  th:object="${patientForm}">
+                <p class="alert error" th:if="${#fields.hasAnyErrors()}" role="alert">
+                    Please check the highlighted fields.
+                </p>
+
+                <section class="form-section" aria-labelledby="patient-details">
+                    <h2 id="patient-details">Patient details</h2>
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="name">Full name</label>
+                            <input id="name" th:field="*{name}" minlength="2" maxlength="100"
+                                   autocomplete="name" required th:errorclass="invalid">
+                            <p class="field-error" th:errors="*{name}"></p>
+                        </div>
+
+                        <div class="field">
+                            <label for="dateOfBirth">Date of birth</label>
+                            <input id="dateOfBirth" type="date" th:field="*{dateOfBirth}"
+                                   autocomplete="bday" required th:errorclass="invalid">
+                            <p class="field-error" th:errors="*{dateOfBirth}"></p>
+                        </div>
                     </div>
-                    <div class="field">
-                        <label for="dateOfBirth">Date of birth</label>
-                        <input id="dateOfBirth" type="date" th:field="*{dateOfBirth}" required autocomplete="bday" th:errorclass="invalid">
-                        <p class="field-error" th:errors="*{dateOfBirth}"></p>
+                </section>
+
+                <section class="form-section" aria-labelledby="patient-contact">
+                    <h2 id="patient-contact">Contact information</h2>
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="email">Email address</label>
+                            <input id="email" type="email" th:field="*{email}" maxlength="160"
+                                   autocomplete="email" required th:errorclass="invalid">
+                            <p class="field-error" th:errors="*{email}"></p>
+                        </div>
+
+                        <div class="field">
+                            <label for="phone">Phone number</label>
+                            <input id="phone" type="tel" th:field="*{phone}" minlength="7" maxlength="25"
+                                   autocomplete="tel" required th:errorclass="invalid">
+                            <p class="field-error" th:errors="*{phone}"></p>
+                        </div>
                     </div>
-                </div>
-                <div class="field">
-                    <label for="email">Email address</label>
-                    <input
-                        id="email"
-                        type="email"
-                        th:field="*{email}"
-                        required
-                        maxlength="160"
-                        autocomplete="email"
-                        th:errorclass="invalid">
-                    <p class="field-error" th:errors="*{email}"></p>
-                </div>
-                <div class="field">
-                    <label for="phone">Phone number</label>
-                    <input
-                        id="phone"
-                        type="tel"
-                        th:field="*{phone}"
-                        required
-                        minlength="7"
-                        maxlength="25"
-                        autocomplete="tel"
-                        th:errorclass="invalid">
-                    <p class="field-error" th:errors="*{phone}"></p>
-                </div>
+                </section>
+
                 <div class="form-actions">
                     <a class="button secondary" th:href="@{/patients}">Cancel</a>
                     <button class="button" type="submit">Save patient</button>
                 </div>
             </form>
-        </main>
-        <footer th:replace="~{fragments/layout :: footer}">
-        </footer>
-    </body>
+
+            <aside class="entry-notes" aria-labelledby="patient-notes">
+                <h2 id="patient-notes">Registration notes</h2>
+                <ul>
+                    <li>Check the patient directory first if the patient has visited before.</li>
+                    <li>Use an email address that isn’t listed for another patient.</li>
+                    <li>Once saved, you can select the patient on the <a th:href="@{/appointments/new}">booking form</a>.</li>
+                </ul>
+            </aside>
+        </div>
+    </main>
+</body>
 </html>

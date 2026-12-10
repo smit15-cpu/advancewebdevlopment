@@ -2,37 +2,37 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
     <header class="site-header" th:fragment="header(active)">
-        <a class="brand" th:href="@{/}"><span class="brand-mark" aria-hidden="true">+</span> MediCare</a>
-        <nav aria-label="Main navigation">
-            <a th:href="@{/}" th:classappend="${active == 'dashboard'} ? 'active'"
-               th:attr="aria-current=${active == 'dashboard'} ? 'page'">Overview</a>
-            <a th:href="@{/appointments}" th:classappend="${active == 'appointments'} ? 'active'"
-               th:attr="aria-current=${active == 'appointments'} ? 'page'">Appointments</a>
-            <a th:if="${viewer.office}" th:href="@{/patients}" th:classappend="${active == 'patients'} ? 'active'"
-               th:attr="aria-current=${active == 'patients'} ? 'page'">Patients</a>
-            <a th:if="${viewer.office}" th:href="@{/doctors}" th:classappend="${active == 'doctors'} ? 'active'"
-               th:attr="aria-current=${active == 'doctors'} ? 'page'">Doctors</a>
-            <a th:if="${viewer.admin}" th:href="@{/staff}" th:classappend="${active == 'staff'} ? 'active'"
-               th:attr="aria-current=${active == 'staff'} ? 'page'">Staff accounts</a>
-        </nav>
-        <div class="sidebar-account">
-            <p class="account-name" th:text="${viewer.displayName}"></p>
-            <p class="account-role" th:text="${viewer.role.label}"></p>
-            <form method="post" th:action="@{/logout}">
-                <button class="sign-out" type="submit">Sign out <span aria-hidden="true">↗</span></button>
-            </form>
+        <div class="header-content">
+            <a class="site-name" th:href="@{/}">MediCare</a>
+
+            <nav aria-label="Main navigation">
+                <a th:href="@{/}" th:classappend="${active == 'dashboard'} ? 'active'"
+                   th:attr="aria-current=${active == 'dashboard'} ? 'page'">Overview</a>
+                <a th:href="@{/appointments}" th:classappend="${active == 'appointments'} ? 'active'"
+                   th:attr="aria-current=${active == 'appointments'} ? 'page'">Appointments</a>
+                <a th:if="${viewer.office}" th:href="@{/patients}" th:classappend="${active == 'patients'} ? 'active'"
+                   th:attr="aria-current=${active == 'patients'} ? 'page'">Patients</a>
+                <a th:if="${viewer.office}" th:href="@{/doctors}" th:classappend="${active == 'doctors'} ? 'active'"
+                   th:attr="aria-current=${active == 'doctors'} ? 'page'">Doctors</a>
+                <a th:if="${viewer.admin}" th:href="@{/staff}" th:classappend="${active == 'staff'} ? 'active'"
+                   th:attr="aria-current=${active == 'staff'} ? 'page'">Staff accounts</a>
+            </nav>
+
+            <div class="account">
+                <div>
+                    <strong th:text="${viewer.displayName}"></strong>
+                    <small th:text="${viewer.role.label}"></small>
+                </div>
+                <form method="post" th:action="@{/logout}">
+                    <button class="link-button" type="submit">Sign out</button>
+                </form>
+            </div>
         </div>
     </header>
-    <div th:fragment="topbar(section)" class="topbar">
-        <p>Clinic workspace <span aria-hidden="true">/</span> <strong th:text="${section}"></strong></p>
-        <span class="role-label" th:text="${viewer.role.label}"></span>
-    </div>
-    <div th:fragment="alerts" class="alerts" aria-live="polite">
+
+    <div th:fragment="alerts" aria-live="polite">
         <p th:if="${success}" class="alert success" role="status" th:text="${success}"></p>
         <p th:if="${error}" class="alert error" role="alert" th:text="${error}"></p>
     </div>
-    <footer th:fragment="footer" class="site-footer">
-        <p>MediCare <span aria-hidden="true">·</span> Clinic appointment and patient management</p>
-    </footer>
 </body>
 </html>
