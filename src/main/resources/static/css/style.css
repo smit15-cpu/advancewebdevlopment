@@ -585,6 +585,32 @@ tbody tr:last-child td:last-child {
     padding: 11px 15px;
 }
 
+.login-help {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.login-help summary {
+    color: var(--accent-dark);
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.login-help-contact {
+    margin-top: 8px;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--tint);
+}
+
+.login-help-contact p {
+    margin-bottom: 6px;
+}
+
+.login-help-contact a {
+    display: block;
+}
+
 /* Field controls and messages */
 .field {
     margin-bottom: 16px;
