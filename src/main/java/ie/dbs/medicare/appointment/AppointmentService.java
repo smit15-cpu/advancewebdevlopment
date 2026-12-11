@@ -98,13 +98,14 @@ public class AppointmentService {
     }
 
     @Transactional
-    public void cancelAppointment(Long id) {
+    public boolean cancelAppointment(Long id) {
         Appointment appointment = appointmentRepository.findByIdForUpdate(id).orElseThrow(EntityNotFoundException::new);
         if (appointment.getStatus() == AppointmentStatus.COMPLETED) {
             throw new FormException("status", "A completed appointment cannot be cancelled");
         }
         appointment.setStatus(AppointmentStatus.CANCELLED);
         log.info("Cancelled appointment record {}", id);
+        return appointment.getAppointmentTime().isAfter(LocalDateTime.now(CLINIC_ZONE));
     }
 
     @Transactional

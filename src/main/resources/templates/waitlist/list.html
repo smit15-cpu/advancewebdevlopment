@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cancellation waitlist | MediCare</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body>
+    <header th:replace="~{fragments/layout :: header('appointments')}"></header>
+
+    <main class="container">
+        <a class="back-link" th:href="@{/appointments}">&larr; Clinic diary</a>
+        <div class="page-heading">
+            <div>
+                <h1>Cancellation waitlist</h1>
+                <p class="subheading">Find matches next to a future cancelled appointment in the clinic diary.</p>
+            </div>
+            <a class="button" th:href="@{/waitlist/new}">Add patient to waitlist</a>
+        </div>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <section class="panel">
+            <div class="toolbar">
+                <h2>Requests <span class="count" th:text="${#lists.size(entries)}"></span></h2>
+            </div>
+            <p class="empty-state" th:if="${#lists.isEmpty(entries)}">There are no patients on the waitlist.</p>
+            <table th:unless="${#lists.isEmpty(entries)}">
+                <thead>
+                    <tr>
+                        <th scope="col">Patient</th>
+                        <th scope="col">Preferred doctor</th>
+                        <th scope="col">Availability (Dublin time)</th>
+                        <th scope="col">Joined</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="entry : ${entries}">
+                        <td>
+                            <strong th:text="${entry.patient.name}"></strong>
+                            <small class="record-id" th:text="${entry.reason}"></small>
+                        </td>
+                        <td th:text="${entry.preferredDoctor == null ? 'Any doctor' : entry.preferredDoctor.name}"></td>
+                        <td>
+                            <span th:text="${#temporals.format(entry.availableFrom, 'dd MMM yyyy, HH:mm')}"></span>
+                            <small class="record-id"
+                                   th:text="|to ${#temporals.format(entry.availableUntil, 'dd MMM yyyy, HH:mm')}|"></small>
+                            <span class="status cancelled" th:unless="${entry.availableUntil.isAfter(clinicNow)}">Expired</span>
+                        </td>
+                        <td th:text="${#temporals.format(entry.joinedAt, 'dd MMM yyyy, HH:mm')}"></td>
+                        <td>
+                            <form method="post" th:action="@{/waitlist/{id}/remove(id=${entry.id})}"
+                                  data-confirm="Remove this patient from the waitlist?">
+                                <button class="link-button danger" type="submit">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+</html>

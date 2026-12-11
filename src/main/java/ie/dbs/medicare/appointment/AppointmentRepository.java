@@ -10,6 +10,7 @@ import java.util.Optional;
 public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
     boolean existsByDoctorId(Long doctorId);
     boolean existsByPatientId(Long patientId);
+    boolean existsByDoctorIdAndAppointmentTimeAndStatusNot(Long doctorId, LocalDateTime time, AppointmentStatus status);
     long countByStatusAndAppointmentTimeGreaterThanEqualAndAppointmentTimeLessThan(AppointmentStatus status, LocalDateTime start, LocalDateTime end);
     @EntityGraph(attributePaths = {"doctor", "patient"})
     List<Appointment> findTop6ByStatusAndAppointmentTimeGreaterThanEqualOrderByAppointmentTimeAsc(AppointmentStatus status, LocalDateTime now);

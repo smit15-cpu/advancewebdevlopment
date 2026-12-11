@@ -19,6 +19,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+// Set up the sample clinic only when running locally on the loopback address.
 @Component
 @Profile("local & !production")
 @ConditionalOnProperty(name = "server.address", havingValue = "127.0.0.1")
@@ -39,6 +40,7 @@ public class LocalClinicSetup implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        // An existing sample admin means the clinic has already been set up.
         if (staff.hasAccount("clinic.admin")) {
             return;
         }

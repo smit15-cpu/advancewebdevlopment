@@ -2,6 +2,7 @@ package ie.dbs.medicare.patient;
 
 import ie.dbs.medicare.appointment.AppointmentRepository;
 import ie.dbs.medicare.common.FormException;
+import ie.dbs.medicare.waitlist.WaitlistRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,10 +17,13 @@ public class PatientService {
     private static final Logger log = LoggerFactory.getLogger(PatientService.class);
     private final PatientRepository patientRepository;
     private final AppointmentRepository appointmentRepository;
+    private final WaitlistRepository waitlistRepository;
 
-    public PatientService(PatientRepository patientRepository, AppointmentRepository appointmentRepository) {
+    public PatientService(PatientRepository patientRepository, AppointmentRepository appointmentRepository,
+                          WaitlistRepository waitlistRepository) {
         this.patientRepository = patientRepository;
         this.appointmentRepository = appointmentRepository;
+        this.waitlistRepository = waitlistRepository;
     }
 
     public List<Patient> getPatients() {
@@ -55,6 +59,9 @@ public class PatientService {
         Patient patient = patientRepository.findByIdForUpdate(id).orElseThrow(EntityNotFoundException::new);
         if (appointmentRepository.existsByPatientId(id)) {
             throw new FormException("patientId", "This patient has appointment records and cannot be deleted");
+        }
+        if (waitlistRepository.existsByPatientId(id)) {
+            throw new FormException("patientId", "Remove this patient from the cancellation waitlist before deleting");
         }
         patientRepository.delete(patient);
         log.info("Deleted patient record {}", id);

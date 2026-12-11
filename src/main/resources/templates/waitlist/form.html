@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add a waitlist request | MediCare</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/layout :: header('appointments')}"></header>
+
+    <main class="container">
+        <a class="back-link" th:href="@{/waitlist}">&larr; Cancellation waitlist</a>
+        <div class="page-heading entry-heading">
+            <div>
+                <h1>Add patient to waitlist</h1>
+                <p class="subheading">Record when the patient can attend if a slot opens up.</p>
+            </div>
+        </div>
+        <p class="alert notice" th:if="${#lists.isEmpty(patients)}">
+            <a th:href="@{/patients/new}">Register a patient</a> before adding a waitlist request.
+        </p>
+
+        <div class="entry-layout">
+            <form class="panel entry-form" method="post" th:action="@{/waitlist}" th:object="${waitlistForm}">
+                <p class="alert error" role="alert" th:if="${#fields.hasAnyErrors()}">Please check the highlighted fields.</p>
+
+                <section class="form-section" aria-labelledby="waitlist-visit">
+                    <h2 id="waitlist-visit">Visit details</h2>
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="patientId">Patient</label>
+                            <select id="patientId" th:field="*{patientId}" required th:errorclass="invalid">
+                                <option value="">Choose a patient</option>
+                                <option th:each="patient : ${patients}" th:value="${patient.id}"
+                                        th:text="${patient.name + ' (#' + patient.id + ')'}"></option>
+                            </select>
+                            <p class="field-error" th:errors="*{patientId}"></p>
+                        </div>
+                        <div class="field">
+                            <label for="preferredDoctorId">Preferred doctor</label>
+                            <select id="preferredDoctorId" th:field="*{preferredDoctorId}" th:errorclass="invalid">
+                                <option value="">Any doctor</option>
+                                <option th:each="doctor : ${doctors}" th:value="${doctor.id}"
+                                        th:text="|${doctor.name} - ${doctor.specialisation}|"></option>
+                            </select>
+                            <p class="field-error" th:errors="*{preferredDoctorId}"></p>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="reason">Reason for visit</label>
+                        <textarea id="reason" th:field="*{reason}" rows="2" maxlength="500" required th:errorclass="invalid"></textarea>
+                        <p class="field-error" th:errors="*{reason}"></p>
+                    </div>
+                </section>
+
+                <section class="form-section" aria-labelledby="waitlist-availability">
+                    <h2 id="waitlist-availability">Availability (Dublin time)</h2>
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="availableFrom">Earliest start</label>
+                            <input id="availableFrom" type="datetime-local" th:field="*{availableFrom}" required th:errorclass="invalid">
+                            <p class="field-error" th:errors="*{availableFrom}"></p>
+                        </div>
+                        <div class="field">
+                            <label for="availableUntil">Latest start</label>
+                            <input id="availableUntil" type="datetime-local" th:field="*{availableUntil}" required th:errorclass="invalid">
+                            <p class="field-error" th:errors="*{availableUntil}"></p>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="form-actions">
+                    <a class="button secondary" th:href="@{/waitlist}">Cancel</a>
+                    <button class="button" type="submit" th:disabled="${#lists.isEmpty(patients)}">Add to waitlist</button>
+                </div>
+            </form>
+
+            <aside class="entry-notes" aria-labelledby="matching-rules">
+                <h2 id="matching-rules">How matching works</h2>
+                <ul>
+                    <li>Each patient can have one request on the waitlist at a time.</li>
+                    <li>A slot matches when its start time falls within the patient's availability and the doctor matches their preference.</li>
+                    <li>Contact the patient before confirming a booking.</li>
+                </ul>
+            </aside>
+        </div>
+    </main>
+</body>
+</html>

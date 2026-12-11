@@ -107,7 +107,9 @@ public class AppointmentController {
     @PostMapping("/{id}/cancel")
     public String cancel(@PathVariable Long id, RedirectAttributes redirect) {
         try {
-            appointmentService.cancelAppointment(id);
+            if (appointmentService.cancelAppointment(id)) {
+                redirect.addFlashAttribute("cancelledAppointmentId", id);
+            }
             redirect.addFlashAttribute("success", "Appointment cancelled. The slot is available again.");
         } catch (FormException ex) {
             redirect.addFlashAttribute("error", ex.getMessage());

@@ -9,6 +9,7 @@ import ie.dbs.medicare.patient.PatientRepository;
 import ie.dbs.medicare.security.StaffRole;
 import ie.dbs.medicare.security.StaffService;
 import ie.dbs.medicare.security.StaffUser;
+import ie.dbs.medicare.waitlist.WaitlistRepository;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -44,6 +45,7 @@ class MediCareWebTests {
     @Autowired PatientRepository patients;
     @Autowired AppointmentRepository appointments;
     @Autowired StaffService staff;
+    @Autowired WaitlistRepository waitlist;
 
     private final MockHttpSession admin = session(StaffRole.ADMIN, null);
     private final MockHttpSession reception = session(StaffRole.RECEPTION, null);
@@ -157,6 +159,91 @@ class MediCareWebTests {
     }
 
     @Test
+    void fillsACancelledSlotFromMatchingWaitlistRequestsInJoinOrder() throws Exception {
+        long doctorId = createDoctor("Dr Aoife Byrne", DOCTOR_EMAIL);
+        long otherDoctor = createDoctor("Dr Conor Walsh", "conor@medicare.example");
+        long original = createPatient("Original patient", PATIENT_EMAIL);
+        long first = createPatient("First in queue", "first@medicare.example");
+        long second = createPatient("Second in queue", "second@medicare.example");
+        long wrongDoctor = createPatient("Wrong doctor", "wrong-doctor@medicare.example");
+        long wrongTime = createPatient("Wrong time", "wrong-time@medicare.example");
+        long alreadyBooked = createPatient("Already booked", "booked@medicare.example");
+        LocalDateTime slot = futureSlot();
+        long source = book(doctorId, original, slot);
+        book(otherDoctor, alreadyBooked, slot);
+
+        mockMvc.perform(waitlistForm(first, null, slot.minusMinutes(30), slot))
+                .andExpect(redirectedUrl("/waitlist"));
+        mockMvc.perform(waitlistForm(second, doctorId, slot, slot.plusMinutes(30)))
+                .andExpect(redirectedUrl("/waitlist"));
+        mockMvc.perform(waitlistForm(wrongDoctor, otherDoctor, slot, slot))
+                .andExpect(redirectedUrl("/waitlist"));
+        mockMvc.perform(waitlistForm(wrongTime, doctorId, slot.plusMinutes(30), slot.plusHours(1)))
+                .andExpect(redirectedUrl("/waitlist"));
+        mockMvc.perform(waitlistForm(alreadyBooked, null, slot, slot))
+                .andExpect(redirectedUrl("/waitlist"));
+        mockMvc.perform(postAs(reception, "/appointments/" + source + "/cancel"))
+                .andExpect(flash().attribute("cancelledAppointmentId", source));
+
+        String path = "/waitlist/slots/" + source;
+        String page = mockMvc.perform(get(path).session(reception))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertTrue(page.contains("First in queue"));
+        assertTrue(page.contains("Second in queue"));
+        assertTrue(page.indexOf("First in queue") < page.indexOf("Second in queue"));
+        assertFalse(page.contains("Wrong doctor"));
+        assertFalse(page.contains("Wrong time"));
+        assertFalse(page.contains("Already booked"));
+
+        var requests = waitlist.findAllByOrderByJoinedAtAscIdAsc();
+        mockMvc.perform(postAs(reception, path + "/book").param("entryId", requests.getFirst().getId().toString()))
+                .andExpect(redirectedUrl("/appointments"));
+        Appointment replacement = appointments.searchAppointments(doctorId, "", AppointmentStatus.BOOKED).getFirst();
+        assertEquals(first, replacement.getPatient().getId());
+        assertEquals(slot, replacement.getAppointmentTime());
+        assertEquals("Waitlist follow-up", replacement.getReason());
+        assertEquals(AppointmentStatus.CANCELLED, appointments.findById(source).orElseThrow().getStatus());
+        assertFalse(waitlist.existsByPatientId(first));
+        mockMvc.perform(get(path).session(reception))
+                .andExpect(content().string(containsString("This slot has already been booked.")));
+        mockMvc.perform(postAs(reception, path + "/book").param("entryId", requests.get(1).getId().toString()))
+                .andExpect(flash().attributeExists("error"));
+        assertTrue(waitlist.existsByPatientId(second));
+    }
+
+    @Test
+    void validatesWaitlistRequestsAndProtectsReferencedPatientsAndDoctors() throws Exception {
+        long doctorId = createDoctor("Dr Aoife Byrne", DOCTOR_EMAIL);
+        long patientId = createPatient("Waitlist patient", PATIENT_EMAIL);
+        LocalDateTime slot = futureSlot();
+
+        mockMvc.perform(waitlistForm(patientId, doctorId, slot.plusHours(1), slot))
+                .andExpect(model().attributeHasFieldErrors("waitlistForm", "availableUntil"));
+        mockMvc.perform(waitlistForm(patientId, doctorId, slot, slot))
+                .andExpect(redirectedUrl("/waitlist"));
+        mockMvc.perform(waitlistForm(patientId, null, slot, slot))
+                .andExpect(model().attributeHasFieldErrors("waitlistForm", "patientId"));
+        mockMvc.perform(postAs(admin, "/patients/" + patientId + "/delete"))
+                .andExpect(flash().attributeExists("error"));
+        mockMvc.perform(postAs(admin, "/doctors/" + doctorId + "/delete"))
+                .andExpect(flash().attributeExists("error"));
+        long entryId = waitlist.findAllByOrderByJoinedAtAscIdAsc().getFirst().getId();
+        mockMvc.perform(postAs(reception, "/waitlist/" + entryId + "/remove"))
+                .andExpect(redirectedUrl("/waitlist"));
+        assertFalse(waitlist.existsByPatientId(patientId));
+    }
+
+    @Test
+    void protectsWaitlistRoutesWithRolesAndCsrf() throws Exception {
+        var doctor = session(StaffRole.DOCTOR, 1L);
+        mockMvc.perform(get("/waitlist")).andExpect(redirectedUrl("/login"));
+        mockMvc.perform(get("/waitlist").session(doctor)).andExpect(status().isForbidden());
+        mockMvc.perform(postAs(doctor, "/waitlist/slots/1/book").param("entryId", "1"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/waitlist").session(reception)).andExpect(status().isForbidden());
+    }
+
+    @Test
     void editsAndDeletesAppointmentsAndProtectsReferencedRecords() throws Exception {
         long doctorId = createDoctor("Dr Aoife Byrne", DOCTOR_EMAIL);
         long patientId = createPatient("Maya O'Connor", PATIENT_EMAIL);
@@ -264,7 +351,7 @@ class MediCareWebTests {
         mockMvc.perform(get("/patients/999999/edit").session(admin))
                 .andExpect(status().isNotFound()).andExpect(view().name("error"));
         for (String path : new String[]{"/", "/doctors", "/patients", "/appointments", "/staff",
-                "/doctors/new", "/patients/new", "/appointments/new", "/staff/new"}) {
+                "/doctors/new", "/patients/new", "/appointments/new", "/staff/new", "/waitlist", "/waitlist/new"}) {
             mockMvc.perform(get(path).session(admin)).andExpect(status().isOk())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML));
         }
@@ -320,6 +407,16 @@ class MediCareWebTests {
                                                          long patientId, LocalDateTime time, String status) {
         return postAs(session, path).param("doctorId", Long.toString(doctorId)).param("patientId", Long.toString(patientId))
                 .param("appointmentTime", time.toString()).param("status", status).param("reason", "Routine consultation");
+    }
+
+    private MockHttpServletRequestBuilder waitlistForm(long patientId, Long doctorId,
+                                                       LocalDateTime from, LocalDateTime until) {
+        return postAs(reception, "/waitlist")
+                .param("patientId", Long.toString(patientId))
+                .param("preferredDoctorId", doctorId == null ? "" : doctorId.toString())
+                .param("availableFrom", from.toString())
+                .param("availableUntil", until.toString())
+                .param("reason", "Waitlist follow-up");
     }
 
     private MockHttpServletRequestBuilder postAs(MockHttpSession session, String path) {

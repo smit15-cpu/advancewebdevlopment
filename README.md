@@ -37,10 +37,19 @@ The doctor account is linked to **Dr Aoife Byrne**. The local passwords are for 
 | Register or edit patients | Yes | Yes | — |
 | Delete patients | Yes | — | — |
 | Book, reschedule or cancel appointments | Yes | Yes | — |
+| Manage the cancellation waitlist and fill a slot | Yes | Yes | - |
 | Mark a past or in-progress booking as completed | Yes | — | Assigned appointments |
 | Permanently delete appointments or create staff accounts | Yes | — | — |
 
 Appointments use fixed 30-minute slots on weekdays in Dublin local time. Each doctor and patient can have only one appointment at a given time. Cancellation releases the slot and keeps the entry in the diary. An appointment prevents deletion of its linked patient or doctor, and a linked staff login also prevents doctor deletion.
+
+### Cancellation waitlist
+
+1. As Reception or Administrator, open **Appointments** and select **Cancellation waitlist**. Add a patient with an earliest and latest start time in Dublin time, a reason for the visit, and an optional preferred doctor.
+2. Cancel a future appointment and select **Find waitlist matches for this slot**. The page lists eligible patients in the order they joined. A patient with another booking at the same time is skipped.
+3. Contact a matching patient and select **Confirm booking** once they accept. MediCare rechecks availability, saves a new appointment and removes that patient's request in the same transaction. The original cancellation remains in the diary.
+
+Each patient can have one request at a time. Staff can remove requests that are expired or no longer needed. Removing a request also lets staff add a new one with updated availability.
 
 ## Request flow
 
@@ -77,7 +86,7 @@ On 9 December 2026, the application compiled for Java 21 and all 15 integration 
 
 ## Deploy outside the development machine
 
-1. Create a separate PostgreSQL database for deployment. Execute `db/schema.sql` as the schema owner in pgAdmin or with `psql`. Configure a dedicated application role with read and write access to the four tables and usage on their identity sequences.
+1. Create a separate PostgreSQL database for deployment. Execute `db/schema.sql` as the schema owner in pgAdmin or with `psql`. Configure a dedicated application role with read and write access to the five tables and usage on their identity sequences. When upgrading an existing deployment, run the schema script again and grant the application role access to `waitlist_entries` and its identity sequence.
 2. Run `sh ./mvnw clean package` on macOS/Linux or `.\mvnw.cmd clean package` on Windows. The executable JAR is `target/medicare-0.0.1-SNAPSHOT.jar`.
 3. Supply the following through the deployment platform's environment or secret settings.
 

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Waitlist matches | MediCare</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body>
+    <header th:replace="~{fragments/layout :: header('appointments')}"></header>
+
+    <main class="container">
+        <a class="back-link" th:href="@{/appointments}">&larr; Clinic diary</a>
+        <div class="page-heading entry-heading">
+            <div>
+                <h1>Waitlist matches</h1>
+                <p class="subheading">
+                    <span th:text="${matches.slot.doctor.name}"></span>
+                    <span aria-hidden="true">&middot;</span>
+                    <span th:text="${#temporals.format(matches.slot.appointmentTime, 'EEE, dd MMM yyyy, HH:mm')}"></span>
+                    Dublin time
+                </p>
+            </div>
+            <a class="button secondary" th:href="@{/waitlist}">Open waitlist</a>
+        </div>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <section class="panel">
+            <div class="toolbar">
+                <h2>Matching patients</h2>
+                <span class="help-text" th:unless="${#lists.isEmpty(matches.entries)}">Longest waiting first</span>
+            </div>
+            <p class="empty-state" th:unless="${matches.available}">This slot has already been booked.</p>
+            <p class="empty-state" th:if="${matches.available and #lists.isEmpty(matches.entries)}">
+                No patients on the waitlist match this slot.
+            </p>
+            <table th:unless="${#lists.isEmpty(matches.entries)}">
+                <thead>
+                    <tr>
+                        <th scope="col">Patient</th>
+                        <th scope="col">Contact number</th>
+                        <th scope="col">Joined</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="entry : ${matches.entries}">
+                        <td>
+                            <strong th:text="${entry.patient.name}"></strong>
+                            <small class="record-id" th:text="${entry.reason}"></small>
+                        </td>
+                        <td th:text="${entry.patient.phone}"></td>
+                        <td th:text="${#temporals.format(entry.joinedAt, 'dd MMM yyyy, HH:mm')}"></td>
+                        <td>
+                            <form method="post" th:action="@{/waitlist/slots/{id}/book(id=${matches.slot.id})}"
+                                  data-confirm="Has the patient confirmed they can take this slot?">
+                                <input type="hidden" name="entryId" th:value="${entry.id}">
+                                <button class="button" type="submit">Confirm booking</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+</html>

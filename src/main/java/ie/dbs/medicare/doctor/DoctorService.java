@@ -3,6 +3,7 @@ package ie.dbs.medicare.doctor;
 import ie.dbs.medicare.appointment.AppointmentRepository;
 import ie.dbs.medicare.common.FormException;
 import ie.dbs.medicare.security.StaffRepository;
+import ie.dbs.medicare.waitlist.WaitlistRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,12 +19,14 @@ public class DoctorService {
     private final DoctorRepository doctorRepository;
     private final AppointmentRepository appointmentRepository;
     private final StaffRepository staffRepository;
+    private final WaitlistRepository waitlistRepository;
 
     public DoctorService(DoctorRepository doctorRepository, AppointmentRepository appointmentRepository,
-                         StaffRepository staffRepository) {
+                         StaffRepository staffRepository, WaitlistRepository waitlistRepository) {
         this.doctorRepository = doctorRepository;
         this.appointmentRepository = appointmentRepository;
         this.staffRepository = staffRepository;
+        this.waitlistRepository = waitlistRepository;
     }
 
     public List<Doctor> getDoctors() {
@@ -62,6 +65,9 @@ public class DoctorService {
         }
         if (staffRepository.existsByDoctorId(id)) {
             throw new FormException("doctorId", "This doctor has a staff account and cannot be deleted");
+        }
+        if (waitlistRepository.existsByPreferredDoctorId(id)) {
+            throw new FormException("doctorId", "This doctor is requested on the cancellation waitlist and cannot be deleted");
         }
         doctorRepository.delete(doctor);
         log.info("Deleted doctor record {}", id);

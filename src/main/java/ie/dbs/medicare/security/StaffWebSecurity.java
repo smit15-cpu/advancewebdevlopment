@@ -93,6 +93,7 @@ class StaffWebSecurity implements WebMvcConfigurer {
                 return false;
             }
             request.setAttribute(STAFF, viewer);
+            // Require the session's CSRF token to protect form submissions from forged requests.
             if (!request.getMethod().equals("GET") && !request.getMethod().equals("HEAD")) {
                 String stored = session == null ? null : (String) session.getAttribute(CSRF);
                 String submitted = request.getParameter(CSRF);

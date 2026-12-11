@@ -44,6 +44,7 @@ public class LoginController {
             log.info("Staff sign-in failed");
             return "redirect:/login?error";
         }
+        // Start a new session so sign-in does not reuse the anonymous session ID.
         request.getSession().invalidate();
         request.getSession().setAttribute(StaffWebSecurity.STAFF, staff);
         log.info("Staff signed in with role {}", staff.role());

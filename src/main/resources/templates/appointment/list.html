@@ -16,9 +16,15 @@
                 <h1 th:text="${viewer.doctor} ? 'My appointments' : 'Appointments'"></h1>
                 <p class="subheading">30-minute visits, weekdays from 09:00 to 17:00 Dublin time.</p>
             </div>
-            <a class="button" th:if="${viewer.office}" th:href="@{/appointments/new}">Book appointment</a>
+            <div class="row-actions" th:if="${viewer.office}">
+                <a class="button secondary" th:href="@{/waitlist}">Cancellation waitlist</a>
+                <a class="button" th:href="@{/appointments/new}">Book appointment</a>
+            </div>
         </div>
         <div th:replace="~{fragments/layout :: alerts}"></div>
+        <p class="alert notice" th:if="${cancelledAppointmentId != null}">
+            <a th:href="@{/waitlist/slots/{id}(id=${cancelledAppointmentId})}">Find waitlist matches for this slot</a>
+        </p>
         <section class="panel">
             <div class="toolbar">
                 <h2>
@@ -82,6 +88,9 @@
                                           data-confirm="Cancel this appointment and free the slot?">
                                         <button class="link-button" type="submit">Cancel</button>
                                     </form>
+                                    <a class="link-button"
+                                       th:if="${viewer.office and appointment.status.name() == 'CANCELLED' and appointment.appointmentTime.isAfter(clinicNow)}"
+                                       th:href="@{/waitlist/slots/{id}(id=${appointment.id})}">Find matches</a>
                                     <form th:if="${viewer.admin}" method="post" th:action="@{/appointments/{id}/delete(id=${appointment.id})}"
                                           data-confirm="Permanently delete this appointment?">
                                         <button class="link-button danger" type="submit">Delete</button>
