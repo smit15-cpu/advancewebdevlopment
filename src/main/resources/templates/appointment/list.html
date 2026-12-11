@@ -85,7 +85,7 @@
                                        th:href="@{/appointments/{id}/edit(id=${appointment.id})}">Edit</a>
                                     <form th:if="${viewer.office and appointment.status.name() == 'BOOKED'}" method="post"
                                           th:action="@{/appointments/{id}/cancel(id=${appointment.id})}"
-                                          data-confirm="Cancel this appointment and free the slot?">
+                                          data-confirm="Are you sure you want to cancel this appointment and free the slot?">
                                         <button class="link-button" type="submit">Cancel</button>
                                     </form>
                                     <a class="link-button"
@@ -96,7 +96,8 @@
                                         <button class="link-button danger" type="submit">Delete</button>
                                     </form>
                                     <form th:if="${viewer.doctor and appointment.status.name() == 'BOOKED' and !appointment.appointmentTime.isAfter(clinicNow)}"
-                                          method="post" th:action="@{/appointments/{id}/complete(id=${appointment.id})}">
+                                          method="post" th:action="@{/appointments/{id}/complete(id=${appointment.id})}"
+                                          data-confirm="Are you sure you want to mark this appointment as complete?">
                                         <button class="link-button" type="submit">Mark complete</button>
                                     </form>
                                 </div>

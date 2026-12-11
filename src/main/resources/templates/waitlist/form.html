@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Add a waitlist request | MediCare</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script defer th:src="@{/js/app.js}"></script>
 </head>
 <body>
     <header th:replace="~{fragments/layout :: header('appointments')}"></header>
@@ -22,7 +23,8 @@
         </p>
 
         <div class="entry-layout">
-            <form class="panel entry-form" method="post" th:action="@{/waitlist}" th:object="${waitlistForm}">
+            <form class="panel entry-form" method="post" th:action="@{/waitlist}" th:object="${waitlistForm}"
+                  data-confirm="Are you sure you want to add this patient to the cancellation waitlist?">
                 <p class="alert error" role="alert" th:if="${#fields.hasAnyErrors()}">Please check the highlighted fields.</p>
 
                 <section class="form-section" aria-labelledby="waitlist-visit">

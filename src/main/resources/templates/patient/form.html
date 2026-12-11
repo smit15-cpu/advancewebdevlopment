@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Patient details | MediCare</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script defer th:src="@{/js/app.js}"></script>
 </head>
 <body>
     <header th:replace="~{fragments/layout :: header('patients')}"></header>
@@ -22,6 +23,7 @@
         <div class="entry-layout">
             <form class="panel entry-form"
                   method="post"
+                  data-confirm="Are you sure you want to save this patient record?"
                   th:action="${patientId == null} ? @{/patients} : @{/patients/{id}(id=${patientId})}"
                   th:object="${patientForm}">
                 <p class="alert error" th:if="${#fields.hasAnyErrors()}" role="alert">
